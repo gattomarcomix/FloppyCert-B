@@ -1,5 +1,6 @@
 name: CI-B047 exact-SHA full SAN and paired PERF
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
