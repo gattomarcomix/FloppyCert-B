@@ -29,7 +29,7 @@ jobs:
           token: ${{ secrets.FLOPPYC_REPO_TOKEN }}
           path: work/parent
           fetch-depth: 0
-      - name: Checkout exact CI-B047 candidate
+      - name: Checkout exact CI-B049 candidate
         uses: actions/checkout@v5
         with:
           repository: gattomarcomix/FloppyC
