@@ -1,0 +1,2 @@
+3d4e23ac07b73da7ca444c93364736b706f846ff1b78af989942e8cce67f97d2  .github/workflows/ci-b047-full-gates.yml
+ee044d664513f91eeda99ef3a95513b753669ba44136e5d4e4bc80b0511d3856  verification/ci_b047/CI_B047_GATE_REQUEST.md
