@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 jobs:
-  ci-b047:
+  ci-b049:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: gattomarcomix/FloppyC
-          ref: 38ed7479b61698de620fb039a9821b1147e841c5
+          ref: e7fde9e0f222b98c2991da2b604ed7d80fc4f679
           token: ${{ secrets.FLOPPYC_REPO_TOKEN }}
           path: work/parent
           fetch-depth: 0
@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: gattomarcomix/FloppyC
-          ref: 6b6eeb013342a865b47df939a3ae9e779dbca598
+          ref: af9c91ad9d6aad17db45b97d2ff2f5a84b5c211b
           token: ${{ secrets.FLOPPYC_REPO_TOKEN }}
           path: work/candidate
           fetch-depth: 0
@@ -194,7 +194,7 @@ jobs:
           }
           (out/"GATE.json").write_text(json.dumps(gate,indent=2)+"\n",encoding="utf-8")
           tracked = sorted(p for p in out.rglob("*") if p.is_file() and p.name != "CHANGED_FILES_SHA256.txt")
-          tracked += [Path(".github/workflows/ci-b047-full-gates.yml"), Path("verification/ci_b047/CI_B047_GATE_REQUEST.md")]
+          tracked += [Path(".github/workflows/ci-b049-full-gates.yml"), Path("verification/ci_b049/CI_B049_GATE_REQUEST.md")]
           lines=[]
           for p in tracked:
               lines.append(hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.as_posix())
@@ -215,7 +215,7 @@ jobs:
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add verification/ci_b047
+          git add verification/ci_b049
           git commit -m "CI-B049: record exact-SHA full SAN and paired PERF evidence" || true
           git push origin HEAD:main
       - name: Enforce gate outcome
