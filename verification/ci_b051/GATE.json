@@ -1,0 +1,40 @@
+{
+  "ci": "CI-B051",
+  "parent_sha": "904a020208737a0b73dfad4ef1d96aec89c80f41",
+  "candidate_sha": "93e01b0fd3c6f32177f8d6740754715c410dafd1",
+  "r3": {
+    "status": "PASS",
+    "run_id": 50918971518,
+    "job_id": 157182594150,
+    "parent": {
+      "status": "PASS",
+      "run_id": 50906834693,
+      "job_id": 157141088589
+    }
+  },
+  "verifier_unit_tests": {
+    "rc": 0,
+    "status": "PASS"
+  },
+  "paired_perf": {
+    "rc": 1,
+    "status": "FAIL",
+    "workloads": 9,
+    "modes": 4,
+    "cells": 36,
+    "threshold_pct": 5.0,
+    "parent_build_rc": 0,
+    "parent_perf_rc": 0,
+    "candidate_build_rc": 0,
+    "candidate_perf_rc": 0
+  },
+  "full_san": {
+    "build_rc": 0,
+    "rc": 1,
+    "status": "FAIL"
+  },
+  "workflow_run_id": "50922470948",
+  "workflow_run_url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/50922470948",
+  "overall_status": "FAIL",
+  "promotion": false
+}
