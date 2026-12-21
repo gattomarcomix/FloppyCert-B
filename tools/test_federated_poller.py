@@ -60,10 +60,10 @@ class PollerTest(unittest.TestCase):
 
     def simulate(self, live, expected_posts=4):
         branches = [
-            dict(name="line/3-runtime", commit=dict(sha="a" * 40)),
-            dict(name="line/5-posix", commit=dict(sha="b" * 40)),
-            dict(name="line/6-runtime", commit=dict(sha="c" * 40)),
-            dict(name="plan/001-b-jsonb100", commit=dict(sha="d" * 40)),
+            dict(name="ci/fci-b-dev", commit=dict(sha="a" * 40)),
+            dict(name="line/3-runtime", commit=dict(sha="b" * 40)),
+            dict(name="line/5-posix", commit=dict(sha="c" * 40)),
+            dict(name="line/6-runtime", commit=dict(sha="d" * 40)),
         ]
         posts = []
 
@@ -77,6 +77,7 @@ class PollerTest(unittest.TestCase):
 
         with patch.dict(os.environ, FLOPPYC_REPO_TOKEN="mock", GITHUB_TOKEN="mock"), \
                 patch.object(p, "DEST", p.HUB + "-B"), \
+                patch.object(p, "is_integration", return_value=False), \
                 patch.object(p, "pages", side_effect=[branches, [], [], [], [RUN], [], []]), \
                 patch.object(p.time, "sleep"), patch.object(p, "api", side_effect=api), \
                 patch("builtins.print"):
