@@ -83,7 +83,7 @@ jobs:
           for cfg in lin0-bc0 lin1-bc0 lin0-bc1 lin1-bc1; do
             echo "=== CONFIG $cfg ===" | tee -a ../perf-canonical.log
             start=$(date +%s%N)
-            timeout 60s ../babyc-$cfg /tmp/perf-cases/fib.c >> ../perf-canonical.log 2>&1
+            timeout 60s "$GITHUB_WORKSPACE/babyc-$cfg" /tmp/perf-cases/fib.c >> "$GITHUB_WORKSPACE/perf-canonical.log" 2>&1
             rc=$?
             end=$(date +%s%N)
             ms=$(( (end - start) / 1000000 ))
