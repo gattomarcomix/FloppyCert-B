@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "parent_sha": "38ed7479b61698de620fb039a9821b1147e841c5",
+  "candidate_sha": "6b6eeb013342a865b47df939a3ae9e779dbca598",
+  "parent_of_candidate": "38ed7479b61698de620fb039a9821b1147e841c5",
+  "parent_results_sha256": "6a1be5aa233dc819c55312b50a99ae68117d2f939eefcc473b92045fab797e6a",
+  "candidate_results_sha256": "859db30d6645616cfd1596c068e95bcb144c66a500e7586962e87a1f1ff33133",
+  "executions": {
+    "parent": {
+      "runner_id": "github-50894274498-GitHub Actions 1000005061",
+      "runner_os": "Linux / Ubuntu 26.04.1 LTS",
+      "compiler": "gcc",
+      "compiler_version": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "build_flags": "WITH_SQLITE=0 WITH_INIH=1 GCC_OPT=-O2 BABYC_ENABLE_TOKEN=0 BABYC_ENABLE_TREE=0",
+      "runs": 5,
+      "warmups": 1,
+      "timeout_seconds": 120,
+      "manifest_sha256": "cae95572f2fb641145a08e9157867e66fbde3ee371b327d1f346d50cfeabbd22",
+      "runner_sha": "95511ef454ddd66bc80fd67988da9b79627a43e6",
+      "no_memo": true,
+      "fallback_disabled": true,
+      "tree_enabled": false
+    },
+    "candidate": {
+      "runner_id": "github-50894274498-GitHub Actions 1000005061",
+      "runner_os": "Linux / Ubuntu 26.04.1 LTS",
+      "compiler": "gcc",
+      "compiler_version": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "build_flags": "WITH_SQLITE=0 WITH_INIH=1 GCC_OPT=-O2 BABYC_ENABLE_TOKEN=0 BABYC_ENABLE_TREE=0",
+      "runs": 5,
+      "warmups": 1,
+      "timeout_seconds": 120,
+      "manifest_sha256": "cae95572f2fb641145a08e9157867e66fbde3ee371b327d1f346d50cfeabbd22",
+      "runner_sha": "95511ef454ddd66bc80fd67988da9b79627a43e6",
+      "no_memo": true,
+      "fallback_disabled": true,
+      "tree_enabled": false
+    }
+  }
+}
