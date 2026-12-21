@@ -139,6 +139,11 @@ def gate_decision(runs):
         return "ACTIVE"
     if any(r.get("conclusion") == "success" for r in runs):
         return "SUCCESS"
+    # Permit one fresh dispatch after a single first-attempt infrastructure/test
+    # failure. A second completed failure is held; never loop retries indefinitely.
+    if (len(runs) == 1 and runs[0].get("conclusion") == "failure"
+            and runs[0].get("run_attempt") == 1):
+        return "RETRY_ONCE"
     return "FAILED_OR_OTHER"
 
 
@@ -221,7 +226,7 @@ def main():
                     (WORKFLOW_PERF, history_perf, "PERF"),
                 ):
                     gstate = gate_decision(hist.get(sha, []))
-                    if gstate == "NEW" and extra < MAX_EXTRA:
+                    if gstate in ("NEW", "RETRY_ONCE") and extra < MAX_EXTRA:
                         api(
                             "POST",
                             f"/repos/{DEST}/actions/workflows/{wf}/dispatches",
