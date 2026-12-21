@@ -13,6 +13,22 @@ JOB = dict(run_id=45, name="private-pilot", runner_id=0, steps=[],
 
 
 class PollerTest(unittest.TestCase):
+    def test_gate_decision_retry_once(self):
+        self.assertEqual(p.gate_decision([]), "NEW")
+        self.assertEqual(p.gate_decision([dict(status="queued")]), "ACTIVE")
+        self.assertEqual(p.gate_decision([dict(status="completed", conclusion="success")]), "SUCCESS")
+        self.assertEqual(
+            p.gate_decision([dict(status="completed", conclusion="failure", run_attempt=1)]),
+            "RETRY_ONCE",
+        )
+        self.assertEqual(
+            p.gate_decision([
+                dict(status="completed", conclusion="failure", run_attempt=1),
+                dict(status="completed", conclusion="failure", run_attempt=1),
+            ]),
+            "FAILED_OR_OTHER",
+        )
+
     def test_new(self):
         self.assertEqual(p.decision([], ""), ("NEW", None))
 
