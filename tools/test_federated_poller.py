@@ -72,7 +72,7 @@ class PollerTest(unittest.TestCase):
             return live
 
         with patch.dict(os.environ, FLOPPYC_REPO_TOKEN="mock", GITHUB_TOKEN="mock"), \
-                patch.object(p, "pages", side_effect=[branches, [], [], [], [RUN]]), \
+                patch.object(p, "pages", side_effect=[branches, [], [], [], [RUN], [], []]), \
                 patch.object(p.time, "sleep"), patch.object(p, "api", side_effect=api), \
                 patch("builtins.print"):
             p.main()
