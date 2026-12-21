@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - verification/ci_b047/CI_B047_GATE_REQUEST.md
+      - verification/ci_b051/CI_B051_GATE_REQUEST.md
 permissions:
   contents: write
 jobs:
@@ -169,12 +169,12 @@ jobs:
           set -euo pipefail
           git fetch origin main
           git rebase origin/main
-          mkdir -p verification/ci_b047
-          cp -a "$STAGING/." verification/ci_b047/ 2>/dev/null || true
+          mkdir -p verification/ci_b051
+          cp -a "$STAGING/." verification/ci_b051/ 2>/dev/null || true
           python3 - <<'PY'
           import json, os, hashlib
           from pathlib import Path
-          out = Path("verification/ci_b047")
+          out = Path("verification/ci_b051")
           def rc(name, default="99"): return int(os.environ.get(name, default))
           unit, perf, san, san_build = rc("UNIT_TEST_RC"), rc("PERF_RC"), rc("SAN_RC"), rc("SAN_BUILD_RC")
           status = "PASS" if (unit == perf == san == san_build == 0) else ("FAIL" if perf == 1 or san == 1 or unit == 1 else "BLOCKED")
@@ -193,7 +193,7 @@ jobs:
           }
           (out/"GATE.json").write_text(json.dumps(gate,indent=2)+"\n",encoding="utf-8")
           tracked = sorted(p for p in out.rglob("*") if p.is_file() and p.name != "CHANGED_FILES_SHA256.txt")
-          tracked += [Path(".github/workflows/ci-b051-full-gates.yml"), Path("verification/ci_b047/CI_B047_GATE_REQUEST.md")]
+          tracked += [Path(".github/workflows/ci-b051-full-gates.yml"), Path("verification/ci_b051/CI_B051_GATE_REQUEST.md")]
           lines=[]
           for p in tracked:
               lines.append(hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.as_posix())
@@ -214,7 +214,7 @@ jobs:
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add verification/ci_b047
+          git add verification/ci_b051
           git commit -m "CI-B051: record exact-SHA full SAN and paired PERF evidence" || true
           git push origin HEAD:main
       - name: Enforce gate outcome
