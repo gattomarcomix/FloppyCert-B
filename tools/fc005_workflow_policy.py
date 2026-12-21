@@ -9,6 +9,7 @@ SCHEDULED = {"floppycert-federated-poller.yml"}
 EXPECTED_CRON = "3-59/5 * * * *"
 PUSH_ALLOWED = {
     "fc001-deduplication.yml",
+    "ci-b051-full-gates.yml",
     "github-evidence-verifier.yml",
     "package-library-test.yml",
     "package-v2-test.yml",
