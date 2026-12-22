@@ -1,0 +1,167 @@
+name: CI-B071 exact immediate-parent and candidate SAN replay
+run-name: 'CI-B071 2358/2387 isolated SAN replay'
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ci-b071-isolated-san-replay.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-san-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      PARENT_SHA: 806114710977d1a7b4a1b7abe0ba5038afc60f3c
+      CANDIDATE_SHA: 548e4cd61ea833928c5370070d49b8958232a3b5
+      TEST_IDS_OFF: 2358,2387
+      TEST_IDS_ON: 2358,2387
+      SAN_TIMEOUT_SECONDS: 60
+      SAN_CC: gcc -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all
+      STAGING: ${{ github.workspace }}/staging-ci-b071
+
+    steps:
+      - name: Checkout evidence repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Checkout exact immediate parent
+        uses: actions/checkout@v5
+        with:
+          repository: gattomarcomix/FloppyC
+          ref: ${{ env.PARENT_SHA }}
+          token: ${{ secrets.FLOPPYC_REPO_TOKEN }}
+          path: work/parent
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout exact candidate
+        uses: actions/checkout@v5
+        with:
+          repository: gattomarcomix/FloppyC
+          ref: ${{ env.CANDIDATE_SHA }}
+          token: ${{ secrets.FLOPPYC_REPO_TOKEN }}
+          path: work/candidate
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify source identities and immutable test fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C work/parent rev-parse HEAD)" = "$PARENT_SHA"
+          test "$(git -C work/candidate rev-parse HEAD)" = "$CANDIDATE_SHA"
+          mkdir -p "$STAGING"
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json
+          parent=Path("work/parent/tests")
+          candidate=Path("work/candidate/tests")
+          ids=("2358","2387")
+          records=[]
+          for test_id in ids:
+              p=list(parent.glob(test_id+"*.c"))
+              c=list(candidate.glob(test_id+"*.c"))
+              assert len(p)==len(c)==1, (test_id,[x.name for x in p],[x.name for x in c])
+              for suffix in (".c",".expect"):
+                  pp=p[0] if suffix==".c" else p[0].with_suffix(suffix)
+                  cc=c[0] if suffix==".c" else c[0].with_suffix(suffix)
+                  assert pp.is_file() and cc.is_file(), (pp,cc)
+                  assert pp.read_bytes()==cc.read_bytes(), f"fixture mismatch: {test_id}{suffix}"
+                  records.append({"test":pp.name if suffix==".c" else pp.with_suffix(".c").name,
+                                  "file":suffix,"sha256":hashlib.sha256(pp.read_bytes()).hexdigest()})
+          Path("staging-ci-b071/fixture-hashes.json").write_text(json.dumps(records,indent=2)+"\n")
+          PY
+          test -f work/parent/tools/run_suite_configured.py
+          test -f work/candidate/tools/run_suite_configured.py
+          cmp work/parent/tools/run_suite_configured.py work/candidate/tools/run_suite_configured.py
+          sha256sum work/parent/tools/run_suite_configured.py | tee "$STAGING/runner-sha256.txt"
+          gcc --version | head -n 1 | tee "$STAGING/toolchain.txt"
+          uname -a | tee "$STAGING/runner-os.txt"
+
+      - name: Build exact parent and candidate with ASan plus UBSan
+        shell: bash
+        run: |
+          set +e
+          make -C work/parent clean > "$STAGING/parent-build.log" 2>&1
+          make -C work/parent -j2 all WITH_SQLITE=1 WITH_INIH=1 GCC_OPT="-O1 -g" BABYC_ENABLE_TOKEN=0 BABYC_ENABLE_TREE=0 CC="$SAN_CC" >> "$STAGING/parent-build.log" 2>&1
+          parent_rc=$?
+          if [ -x work/parent/babyc ]; then
+            sha256sum work/parent/babyc > "$STAGING/parent-binary-sha256.txt"
+          fi
+          make -C work/candidate clean > "$STAGING/candidate-build.log" 2>&1
+          make -C work/candidate -j2 all WITH_SQLITE=1 WITH_INIH=1 GCC_OPT="-O1 -g" BABYC_ENABLE_TOKEN=0 BABYC_ENABLE_TREE=0 CC="$SAN_CC" >> "$STAGING/candidate-build.log" 2>&1
+          candidate_rc=$?
+          if [ -x work/candidate/babyc ]; then
+            sha256sum work/candidate/babyc > "$STAGING/candidate-binary-sha256.txt"
+          fi
+          echo "PARENT_BUILD_RC=$parent_rc" >> "$GITHUB_ENV"
+          echo "CANDIDATE_BUILD_RC=$candidate_rc" >> "$GITHUB_ENV"
+          exit 0
+
+      - name: Replay original 60-second SAN cases on exact parent and candidate
+        shell: bash
+        run: |
+          set +e
+          export ASAN_OPTIONS="detect_leaks=1:halt_on_error=1:abort_on_error=1"
+          export UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1:abort_on_error=1"
+          run_one() {
+            label="$1"; tree="$2"; accel="$3"; ids="$4"
+            binary="$GITHUB_WORKSPACE/work/$tree/babyc"
+            runner="$GITHUB_WORKSPACE/work/$tree/tools/run_suite_configured.py"
+            tests="$GITHUB_WORKSPACE/work/$tree/tests"
+            raw="$STAGING/$label-bytecode-accel-$accel-raw.jsonl"
+            console="$STAGING/$label-bytecode-accel-$accel-console.log"
+            timing="$STAGING/$label-bytecode-accel-$accel-time.txt"
+            /usr/bin/time -f 'WALL_SECONDS=%e\nUSER_CPU_SECONDS=%U\nSYSTEM_CPU_SECONDS=%S\nEXIT_STATUS=%x' -o "$timing" \
+              python3 "$runner" --babyc "$binary" --tests "$tests" --mode BYTECODE \
+                --accel "$accel" --only-ids "$ids" --timeout "$SAN_TIMEOUT_SECONDS" \
+                --batch-size 1 --capture "$raw" --capture-ids "$ids" > "$console" 2>&1
+            rc=$?
+            echo "$label BYTECODE accel=$accel ids=$ids rc=$rc"
+            echo "RC=$rc" >> "$timing"
+            return 0
+          }
+          if [ "${PARENT_BUILD_RC:-99}" -eq 0 ]; then
+            run_one parent parent 0 "$TEST_IDS_OFF"
+            run_one parent parent 1 "$TEST_IDS_ON"
+          else
+            echo "PARENT_SAN_REPLAY=BLOCKED_BUILD_RC_${PARENT_BUILD_RC}" > "$STAGING/parent-san-status.txt"
+          fi
+          if [ "${CANDIDATE_BUILD_RC:-99}" -eq 0 ]; then
+            run_one candidate candidate 0 "$TEST_IDS_OFF"
+            run_one candidate candidate 1 "$TEST_IDS_ON"
+          else
+            echo "CANDIDATE_SAN_REPLAY=BLOCKED_BUILD_RC_${CANDIDATE_BUILD_RC}" > "$STAGING/candidate-san-status.txt"
+          fi
+          python3 - <<'PY'
+          import json, os, platform
+          from pathlib import Path
+          out=Path(os.environ["STAGING"])
+          record={
+            "ci":"CI-B071","parent_sha":os.environ["PARENT_SHA"],
+            "candidate_sha":os.environ["CANDIDATE_SHA"],
+            "tests":{"bytecode_off":["2358","2387"],"bytecode_on":["2358","2387"]},
+            "timeout_seconds":60,"sanitizers":["ASan","UBSan"],
+            "sqlite":True,"fallback_disabled":True,"tree_enabled":False,
+            "parent_build_rc":int(os.environ.get("PARENT_BUILD_RC","99")),
+            "candidate_build_rc":int(os.environ.get("CANDIDATE_BUILD_RC","99")),
+            "runner_id":os.environ.get("RUNNER_NAME"),
+            "runner_os":platform.platform(),"workflow_run_id":os.environ.get("GITHUB_RUN_ID"),
+            "workflow_run_url":"https://github.com/"+os.environ.get("GITHUB_REPOSITORY","")+"/actions/runs/"+os.environ.get("GITHUB_RUN_ID","")
+          }
+          (out/"metadata.json").write_text(json.dumps(record,indent=2)+"\n")
+          PY
+
+      - name: Upload immutable exact-SHA SAN replay evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-b071-isolated-san-2358-2387-${{ env.CANDIDATE_SHA }}
+          path: staging-ci-b071/
+          if-no-files-found: error
+          retention-days: 30
