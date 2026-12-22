@@ -1,0 +1,181 @@
+name: CI-B054 paired PERF against CI-B050 baseline
+run-name: 'CI-B054 PERF baseline 904a0202 candidate 548e4cd6'
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - verification/ci_b054/CI_B054_PERF_REQUEST.md
+permissions:
+  contents: write
+jobs:
+  paired-perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      BASELINE_SHA: 904a020208737a0b73dfad4ef1d96aec89c80f41
+      IMMEDIATE_PARENT_SHA: 806114710977d1a7b4a1b7abe0ba5038afc60f3c
+      CANDIDATE_SHA: 548e4cd61ea833928c5370070d49b8958232a3b5
+      STAGING: ${{ github.workspace }}/staging-ci-b054-perf
+    steps:
+      - name: Checkout FloppyCert-B
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Checkout exact CI-B050 baseline
+        uses: actions/checkout@v5
+        with:
+          repository: gattomarcomix/FloppyC
+          ref: ${{ env.BASELINE_SHA }}
+          token: ${{ secrets.FLOPPYC_REPO_TOKEN }}
+          path: work/baseline
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout exact CI-B054 candidate
+        uses: actions/checkout@v5
+        with:
+          repository: gattomarcomix/FloppyC
+          ref: ${{ env.CANDIDATE_SHA }}
+          token: ${{ secrets.FLOPPYC_REPO_TOKEN }}
+          path: work/candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify immutable SHAs, ancestry, and canonical benchmark assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C work/baseline rev-parse HEAD)" = "$BASELINE_SHA"
+          test "$(git -C work/candidate rev-parse HEAD)" = "$CANDIDATE_SHA"
+          test "$(git -C work/candidate rev-parse "$CANDIDATE_SHA^")" = "$IMMEDIATE_PARENT_SHA"
+          git -C work/candidate merge-base --is-ancestor "$BASELINE_SHA" "$CANDIDATE_SHA"
+          cmp work/baseline/bench/MANIFEST.yml work/candidate/bench/MANIFEST.yml
+          cmp work/baseline/bench/runners/run_bench.py work/candidate/bench/runners/run_bench.py
+          cmp work/baseline/bench/runners/lib_bench.py work/candidate/bench/runners/lib_bench.py
+          mkdir -p "$STAGING"
+      - name: Paired canonical PERF — baseline and candidate, 9 workloads x 4 modes
+        shell: bash
+        run: |
+          set +e
+          flags="WITH_SQLITE=0 WITH_INIH=1 GCC_OPT=-O2 BABYC_ENABLE_TOKEN=0 BABYC_ENABLE_TREE=0"
+          gcc_version="$(gcc --version | head -n 1)"
+          os_name="$(. /etc/os-release && echo "$PRETTY_NAME")"
+          make -C work/baseline clean > "$STAGING/perf-baseline-build.log" 2>&1
+          make -C work/baseline -j2 all $flags >> "$STAGING/perf-baseline-build.log" 2>&1
+          baseline_build_rc=$?
+          baseline_perf_rc=90
+          candidate_build_rc=90
+          candidate_perf_rc=90
+          perf_rc=2
+          if [ "$baseline_build_rc" -eq 0 ]; then
+            python3 work/baseline/bench/runners/run_bench.py --gate perf --runs 5 --timeout 120 --babyc "$GITHUB_WORKSPACE/work/baseline/babyc" --tag baseline > "$STAGING/perf-baseline.log" 2>&1
+            baseline_perf_rc=$?
+          fi
+          make -C work/candidate clean > "$STAGING/perf-candidate-build.log" 2>&1
+          make -C work/candidate -j2 all $flags >> "$STAGING/perf-candidate-build.log" 2>&1
+          candidate_build_rc=$?
+          if [ "$candidate_build_rc" -eq 0 ]; then
+            python3 work/candidate/bench/runners/run_bench.py --gate perf --runs 5 --timeout 120 --babyc "$GITHUB_WORKSPACE/work/candidate/babyc" --tag candidate > "$STAGING/perf-candidate.log" 2>&1
+            candidate_perf_rc=$?
+          fi
+          [ -f work/baseline/bench/results/baseline.json ] && cp work/baseline/bench/results/baseline.json "$STAGING/baseline.json"
+          [ -f work/candidate/bench/results/candidate.json ] && cp work/candidate/bench/results/candidate.json "$STAGING/candidate.json"
+          echo "BASELINE_BUILD_RC=$baseline_build_rc" >> "$GITHUB_ENV"
+          echo "BASELINE_PERF_RC=$baseline_perf_rc" >> "$GITHUB_ENV"
+          echo "CANDIDATE_BUILD_RC=$candidate_build_rc" >> "$GITHUB_ENV"
+          echo "CANDIDATE_PERF_RC=$candidate_perf_rc" >> "$GITHUB_ENV"
+          if [ "$baseline_build_rc" -eq 0 ] && [ "$baseline_perf_rc" -eq 0 ] && [ "$candidate_build_rc" -eq 0 ] && [ "$candidate_perf_rc" -eq 0 ]; then
+            export MANIFEST_SHA256="$(sha256sum work/candidate/bench/MANIFEST.yml | cut -d' ' -f1)"
+            export RUNNER_SHA="$(git -C work/candidate hash-object bench/runners/run_bench.py)"
+            export BASELINE_RESULTS_SHA256="$(sha256sum "$STAGING/baseline.json" | cut -d' ' -f1)"
+            export CANDIDATE_RESULTS_SHA256="$(sha256sum "$STAGING/candidate.json" | cut -d' ' -f1)"
+            export RUNNER_ID="github-$GITHUB_RUN_ID-$RUNNER_NAME"
+            export RUNNER_OS_ID="$RUNNER_OS / $os_name"
+            export COMPILER_VERSION="$gcc_version"
+            export BUILD_FLAGS="$flags"
+            export BASELINE_SHA IMMEDIATE_PARENT_SHA CANDIDATE_SHA STAGING
+            python3 - <<'PY'
+          import json, os
+          record = {
+              "runner_id": os.environ["RUNNER_ID"], "runner_os": os.environ["RUNNER_OS_ID"],
+              "compiler": "gcc", "compiler_version": os.environ["COMPILER_VERSION"],
+              "build_flags": os.environ["BUILD_FLAGS"], "runs": 5, "warmups": 1,
+              "timeout_seconds": 120, "manifest_sha256": os.environ["MANIFEST_SHA256"],
+              "runner_sha": os.environ["RUNNER_SHA"], "no_memo": True,
+              "fallback_disabled": True, "tree_enabled": False
+          }
+          metadata = {
+              "schema_version": 1, "baseline_sha": os.environ["BASELINE_SHA"],
+              "immediate_parent_sha": os.environ["IMMEDIATE_PARENT_SHA"],
+              "candidate_sha": os.environ["CANDIDATE_SHA"],
+              "baseline_results_sha256": os.environ["BASELINE_RESULTS_SHA256"],
+              "candidate_results_sha256": os.environ["CANDIDATE_RESULTS_SHA256"],
+              "executions": {"baseline": record, "candidate": record.copy()}
+          }
+          with open(os.path.join(os.environ["STAGING"], "metadata.json"), "w", encoding="utf-8") as f:
+              json.dump(metadata, f, indent=2); f.write("\n")
+          PY
+            python3 verification/ci_b054/verify_paired_baseline_perf.py \
+              --baseline-sha "$BASELINE_SHA" --immediate-parent-sha "$IMMEDIATE_PARENT_SHA" --candidate-sha "$CANDIDATE_SHA" \
+              --baseline-json "$STAGING/baseline.json" --candidate-json "$STAGING/candidate.json" --metadata "$STAGING/metadata.json" \
+              --manifest work/candidate/bench/MANIFEST.yml --runner bench/runners/run_bench.py --repo work/candidate \
+              --report-json "$STAGING/perf-report.json" --report-csv "$STAGING/perf-deltas.csv" \
+              --threshold-pct 5.0 > "$STAGING/perf-verifier.log" 2>&1
+            perf_rc=$?
+            cat "$STAGING/perf-verifier.log"
+          else
+            echo "PAIRED_PERF_BLOCKED: build or benchmark execution failed" > "$STAGING/perf-verifier.log"
+          fi
+          echo "PERF_RC=$perf_rc" >> "$GITHUB_ENV"
+          exit 0
+      - name: Commit raw paired evidence and SHA256 manifest
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git rebase origin/main
+          OUT="verification/ci_b054/perf-baseline-904a/$CANDIDATE_SHA/run-$GITHUB_RUN_ID"
+          export OUT
+          mkdir -p "$OUT"
+          cp -a "$STAGING/." "$OUT/" 2>/dev/null || true
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          out=Path(os.environ["OUT"])
+          def rc(k): return int(os.environ.get(k,"99"))
+          pb,pp,cb,cp=rc("BASELINE_BUILD_RC"),rc("BASELINE_PERF_RC"),rc("CANDIDATE_BUILD_RC"),rc("CANDIDATE_PERF_RC")
+          perf=rc("PERF_RC")
+          status="PASS" if perf==0 else ("FAIL" if perf==1 else "BLOCKED")
+          gate={
+            "ci":"CI-B054-PERF","baseline_sha":os.environ["BASELINE_SHA"],
+            "immediate_parent_sha":os.environ["IMMEDIATE_PARENT_SHA"],"candidate_sha":os.environ["CANDIDATE_SHA"],
+            "baseline_identity":{"ci":"CI-B050","r3_status":"PASS","r3_run_id":50906834693},
+            "candidate_identity":{"ci":"CI-B054","r3_status":"PASS","r3_run_id":50928936350},
+            "paired_perf":{"status":status,"threshold_pct":5.0,"workloads":9,"modes":4,"cells":36,"runs":5,"warmups":1,
+              "baseline_build_rc":pb,"baseline_perf_rc":pp,"candidate_build_rc":cb,"candidate_perf_rc":cp,
+              "baseline_policy":"CI-B050 last R3-qualified ancestor; exact SHA, identical runner/manifest/toolchain; not immediate parent"},
+            "workflow_run_id":os.environ.get("GITHUB_RUN_ID"),
+            "workflow_run_url":"https://github.com/"+os.environ.get("GITHUB_REPOSITORY","")+"/actions/runs/"+os.environ.get("GITHUB_RUN_ID",""),
+            "promotion":False
+          }
+          (out/"GATE.json").write_text(json.dumps(gate,indent=2)+"\n",encoding="utf-8")
+          report=["# CI-B054 paired PERF vs CI-B050 baseline","",f"Baseline: {gate['baseline_sha']}",f"Immediate parent: {gate['immediate_parent_sha']}",
+            f"Candidate: {gate['candidate_sha']}",f"Paired PERF: {status}; threshold >5% in any of 36 cells is hard FAIL.",
+            f"Build rc baseline/candidate: {pb}/{cb}; benchmark rc baseline/candidate: {pp}/{cp}.",
+            "Promotion withheld.",gate["workflow_run_url"]]
+          (out/"REPORT.md").write_text("\n".join(report)+"\n",encoding="utf-8")
+          tracked=sorted(p for p in out.rglob("*") if p.is_file() and p.name!="SHA256SUMS.txt")
+          tracked += [Path(".github/workflows/ci-b054-baseline-perf.yml"),Path("verification/ci_b054/CI_B054_PERF_REQUEST.md"),Path("verification/ci_b054/verify_paired_baseline_perf.py")]
+          (out/"SHA256SUMS.txt").write_text("\n".join(hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.as_posix() for p in tracked if p.exists())+"\n",encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$OUT"
+          git commit -m "CI-B054 PERF: record paired baseline evidence"
+          git push origin HEAD:main
+      - name: Enforce paired PERF threshold
+        if: always()
+        shell: bash
+        run: |
+          test "${PERF_RC:-99}" = "0"
