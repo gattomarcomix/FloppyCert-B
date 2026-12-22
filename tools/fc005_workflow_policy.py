@@ -12,6 +12,7 @@ PUSH_ALLOWED = {
     "ci-b047-full-gates.yml",
     "ci-b049-full-gates.yml",
     "ci-b051-full-gates.yml",
+    "ci-b054-full-gates.yml",
     "github-evidence-verifier.yml",
     "package-library-test.yml",
     "package-v2-test.yml",
