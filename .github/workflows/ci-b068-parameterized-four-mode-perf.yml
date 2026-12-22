@@ -105,7 +105,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import hashlib, json, math, os, statistics, sys
+          import hashlib, json, math, os, random, statistics, sys
           from pathlib import Path
           root = Path.cwd()
           sys.path.insert(0, str(root / "work/candidate/bench/runners"))
@@ -164,6 +164,8 @@ jobs:
               "target_batch_seconds": TARGET_BATCH_SECONDS,
               "max_repeats_per_batch": MAX_REPEATS,
               "aa_batches_per_stream": AA_BATCHES,
+              "ab_pairs": 20,
+              "ab_order_seed": 69068,
               "aa_noise_limit_pct": NOISE_LIMIT_PCT,
               "baseline_sha": os.environ["BASELINE_SHA"],
               "candidate_sha": os.environ["CANDIDATE_SHA"],
@@ -196,11 +198,9 @@ jobs:
 
                   ab = {"baseline": [], "candidate": []}
                   ab_outputs = {"baseline": [], "candidate": []}
-                  for order in (
-                      ("baseline", "candidate"), ("candidate", "baseline"),
-                      ("baseline", "candidate"), ("candidate", "baseline"),
-                      ("baseline", "candidate"),
-                  ):
+                  orders = [("baseline", "candidate"), ("candidate", "baseline")] * 10
+                  random.Random(69068).shuffle(orders)
+                  for order in orders:
                       for label in order:
                           binary = baseline if label == "baseline" else candidate
                           elapsed, output = batch(binary, src, env, repeats)
