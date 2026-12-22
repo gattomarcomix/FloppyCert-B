@@ -28,6 +28,7 @@ MANUAL_ONLY = {
     "fc004-targeted-triage.yml",
     "floppyc-scale-synthetic.yml",
     "floppyc-perf-gate-experimental.yml",
+    "ci-b054-baseline-perf.yml",
     "floppyc-san-gate-experimental.yml",
     "independent-evidence-consumer.yml",
     "runner-diagnostic.yml",
