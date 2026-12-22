@@ -109,6 +109,8 @@ jobs:
           fi
           echo "GUEST_RC=$guest_rc" | tee "$STAGING/guest-status.txt"
           echo "GUEST_RC=$guest_rc" >> "$GITHUB_ENV"
+          export GUEST_RC="$guest_rc"
+          export BUILD_RC="${BUILD_RC:-99}"
           python3 - <<'PY'
           import hashlib, json, os, platform
           from pathlib import Path
