@@ -1,0 +1,250 @@
+name: CI-B064 calibrated batched Bytecode PERF
+run-name: 'CI-B064 calibrated Bytecode B054 pair'
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ci-b064-calibrated-bytecode-perf.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  calibrated-bytecode-perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      BASELINE_SHA: 904a020208737a0b73dfad4ef1d96aec89c80f41
+      CANDIDATE_SHA: 548e4cd61ea833928c5370070d49b8958232a3b5
+      FLAGS: WITH_SQLITE=0 WITH_INIH=1 GCC_OPT=-O2 BABYC_ENABLE_TOKEN=0 BABYC_ENABLE_TREE=0
+    steps:
+      - name: Checkout FloppyCert-B
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Checkout exact baseline source
+        uses: actions/checkout@v5
+        with:
+          repository: gattomarcomix/FloppyC
+          ref: ${{ env.BASELINE_SHA }}
+          token: ${{ secrets.FLOPPYC_REPO_TOKEN }}
+          path: work/baseline
+          persist-credentials: false
+
+      - name: Checkout exact candidate source
+        uses: actions/checkout@v5
+        with:
+          repository: gattomarcomix/FloppyC
+          ref: ${{ env.CANDIDATE_SHA }}
+          token: ${{ secrets.FLOPPYC_REPO_TOKEN }}
+          path: work/candidate
+          persist-credentials: false
+
+      - name: Verify exact SHAs and identical benchmark assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C work/baseline rev-parse HEAD)" = "$BASELINE_SHA"
+          test "$(git -C work/candidate rev-parse HEAD)" = "$CANDIDATE_SHA"
+          for f in bench/MANIFEST.yml bench/runners/lib_bench.py \
+            bench/cases/classic/collatz.c bench/cases/classic/crc.c \
+            bench/cases/classic/fib_rec.c bench/cases/classic/fib_rec_count.c \
+            bench/cases/classic/isort.c bench/cases/classic/matmul.c \
+            bench/cases/classic/sieve.c bench/cases/classic/structs.c \
+            bench/cases/classic/tri.c; do
+            cmp "work/baseline/$f" "work/candidate/$f"
+          done
+          mkdir -p evidence
+
+      - name: Build exact baseline and candidate with identical flags
+        shell: bash
+        run: |
+          set -euo pipefail
+          gcc --version | head -n 1 | tee evidence/toolchain.txt
+          make --version | head -n 1 | tee -a evidence/toolchain.txt
+          make -C work/baseline clean
+          make -C work/baseline -j2 all $FLAGS 2>&1 | tee evidence/build-baseline.log
+          test -s work/baseline/babyc
+          cp work/baseline/babyc work/babyc-baseline
+          make -C work/candidate clean
+          make -C work/candidate -j2 all $FLAGS 2>&1 | tee evidence/build-candidate.log
+          test -s work/candidate/babyc
+          cp work/candidate/babyc work/babyc-candidate
+          sha256sum work/babyc-baseline work/babyc-candidate | tee evidence/binary-sha256.txt
+
+      - name: Calibrated A/A and interleaved A/B on all nine B054 workloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, math, os, statistics, sys
+          from pathlib import Path
+          root = Path.cwd()
+          sys.path.insert(0, str(root / "work/candidate/bench/runners"))
+          from lib_bench import mode_env, run_once
+
+          baseline = root / "work/babyc-baseline"
+          candidate = root / "work/babyc-candidate"
+          cases = [
+              ("classic.collatz", "bench/cases/classic/collatz.c"),
+              ("classic.crc", "bench/cases/classic/crc.c"),
+              ("classic.fib_rec", "bench/cases/classic/fib_rec.c"),
+              ("classic.fib_rec_count", "bench/cases/classic/fib_rec_count.c"),
+              ("classic.isort", "bench/cases/classic/isort.c"),
+              ("classic.matmul", "bench/cases/classic/matmul.c"),
+              ("classic.sieve", "bench/cases/classic/sieve.c"),
+              ("classic.structs", "bench/cases/classic/structs.c"),
+              ("classic.tri", "bench/cases/classic/tri.c"),
+          ]
+          modes = ("bytecode_no_accel", "bytecode_accel")
+          TARGET_BATCH_SECONDS = 0.5
+          MAX_REPEATS = 512
+          NOISE_LIMIT_PCT = 5.0
+
+          def sha(path):
+              h = hashlib.sha256()
+              with path.open("rb") as f:
+                  for block in iter(lambda: f.read(1024 * 1024), b""):
+                      h.update(block)
+              return h.hexdigest()
+
+          def invoke(binary, src, env):
+              rc, out, seconds = run_once(
+                  [str(binary), str(src)], env, timeout=120, cwd=src.parent
+              )
+              if rc != 0 or out == "TIMEOUT":
+                  raise RuntimeError(
+                      f"{binary.name}/{src.name}: rc={rc}, output={out[:160]}"
+                  )
+              return seconds, out
+
+          def batch(binary, src, env, repeats):
+              elapsed = 0.0
+              expected = None
+              for _ in range(repeats):
+                  seconds, output = invoke(binary, src, env)
+                  if expected is None:
+                      expected = output
+                  elif output != expected:
+                      raise RuntimeError(f"non-deterministic output: {src.name}")
+                  elapsed += seconds
+              return elapsed, expected
+
+          result = {
+              "schema_version": 1,
+              "method": "calibrated repeated process batches; sum of per-invocation monotonic durations",
+              "target_batch_seconds": TARGET_BATCH_SECONDS,
+              "max_repeats_per_batch": MAX_REPEATS,
+              "aa_noise_limit_pct": NOISE_LIMIT_PCT,
+              "baseline_sha": os.environ["BASELINE_SHA"],
+              "candidate_sha": os.environ["CANDIDATE_SHA"],
+              "compiler": os.popen("gcc --version | head -n 1").read().strip(),
+              "flags": os.environ["FLAGS"],
+              "binary_sha256": {
+                  "baseline": sha(baseline), "candidate": sha(candidate)
+              },
+              "modes": {},
+              "summary": {"cells": 0, "hard_fail_cells": [], "inconclusive_cells": []},
+          }
+
+          for case_id, relpath in cases:
+              src = root / "work/candidate" / relpath
+              result["modes"][case_id] = {}
+              for mode in modes:
+                  env = mode_env(mode)
+                  # Warm both exact binaries and calibrate one common batch size
+                  # from baseline execution; candidate uses the same repeat count.
+                  warm_base, base_output = invoke(baseline, src, env)
+                  warm_cand, cand_output = invoke(candidate, src, env)
+                  if base_output != cand_output:
+                      raise RuntimeError(f"warmup output mismatch: {case_id}/{mode}")
+                  repeats = max(1, min(MAX_REPEATS, math.ceil(TARGET_BATCH_SECONDS / warm_base)))
+
+                  aa = {"A1": [], "A2": []}
+                  aa_outputs = []
+                  for _ in range(5):
+                      for stream in ("A1", "A2"):
+                          elapsed, output = batch(baseline, src, env, repeats)
+                          aa[stream].append(elapsed)
+                          aa_outputs.append(output)
+
+                  ab = {"baseline": [], "candidate": []}
+                  ab_outputs = {"baseline": [], "candidate": []}
+                  for order in (
+                      ("baseline", "candidate"), ("candidate", "baseline"),
+                      ("baseline", "candidate"), ("candidate", "baseline"),
+                      ("baseline", "candidate"),
+                  ):
+                      for label in order:
+                          binary = baseline if label == "baseline" else candidate
+                          elapsed, output = batch(binary, src, env, repeats)
+                          ab[label].append(elapsed)
+                          ab_outputs[label].append(output)
+
+                  if len(set(aa_outputs + ab_outputs["baseline"] + ab_outputs["candidate"])) != 1:
+                      raise RuntimeError(f"baseline/candidate output mismatch: {case_id}/{mode}")
+
+                  aa1 = statistics.median(aa["A1"])
+                  aa2 = statistics.median(aa["A2"])
+                  base_med = statistics.median(ab["baseline"])
+                  cand_med = statistics.median(ab["candidate"])
+                  aa_delta = (aa2 / aa1 - 1.0) * 100.0
+                  candidate_delta = (cand_med / base_med - 1.0) * 100.0
+                  hard_fail = candidate_delta > 5.0
+                  inconclusive = abs(aa_delta) > NOISE_LIMIT_PCT
+                  cell = {
+                      "repeats_per_batch": repeats,
+                      "estimated_batch_seconds_baseline": warm_base * repeats,
+                      "warmup_seconds": {"baseline": warm_base, "candidate": warm_cand},
+                      "aa_batch_seconds": aa,
+                      "aa_median_delta_pct": aa_delta,
+                      "aa_stdev_seconds": {
+                          "A1": statistics.stdev(aa["A1"]),
+                          "A2": statistics.stdev(aa["A2"]),
+                      },
+                      "ab_batch_seconds": ab,
+                      "baseline_median_batch_seconds": base_med,
+                      "candidate_median_batch_seconds": cand_med,
+                      "baseline_median_per_invocation_seconds": base_med / repeats,
+                      "candidate_median_per_invocation_seconds": cand_med / repeats,
+                      "candidate_delta_pct": candidate_delta,
+                      "hard_fail_gt_5pct": hard_fail,
+                      "measurement_inconclusive_aa_gt_5pct": inconclusive,
+                  }
+                  result["modes"][case_id][mode] = cell
+                  result["summary"]["cells"] += 1
+                  if hard_fail:
+                      result["summary"]["hard_fail_cells"].append(
+                          {"case": case_id, "mode": mode, "delta_pct": candidate_delta}
+                      )
+                  if inconclusive:
+                      result["summary"]["inconclusive_cells"].append(
+                          {"case": case_id, "mode": mode, "aa_delta_pct": aa_delta}
+                      )
+
+          if result["summary"]["hard_fail_cells"]:
+              result["status"] = "FAIL"
+          elif result["summary"]["inconclusive_cells"]:
+              result["status"] = "INCONCLUSIVE"
+          else:
+              result["status"] = "PASS"
+          Path("evidence/ci-b064-calibrated-bytecode-perf.json").write_text(
+              json.dumps(result, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(result, indent=2))
+          if result["status"] != "PASS":
+              raise SystemExit(
+                  "CI-B064 non-PASS: preserve hard >5% FAILs; A/A noise >5% is INCONCLUSIVE"
+              )
+          PY
+
+      - name: Upload immutable calibrated evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-b064-calibrated-bytecode-perf-${{ env.CANDIDATE_SHA }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
