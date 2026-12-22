@@ -1,5 +1,5 @@
 name: CI-B068 parameterized four-mode paired PERF
-run-name: 'CI-B068 four-mode PERF ${{ inputs.baseline_sha || '05d08599f9f6c75ebfc32bcead097e270c55f76b' }} → ${{ inputs.candidate_sha || 'd7b30ed243a1ded5d3cc38d5f5cece17bd8c5df5' }}'
+run-name: "CI-B068 four-mode PERF ${{ inputs.baseline_sha || '05d08599f9f6c75ebfc32bcead097e270c55f76b' }} -> ${{ inputs.candidate_sha || 'd7b30ed243a1ded5d3cc38d5f5cece17bd8c5df5' }}"
 
 on:
   push:
