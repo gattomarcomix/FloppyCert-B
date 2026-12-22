@@ -1,0 +1,40 @@
+name: CI-B073 exact Group B build diagnosis
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ci-b073-build-diagnosis.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: gattomarcomix/FloppyC
+          ref: e8f426a3de3c7aa305177b076425b8b3e749d5db
+          token: ${{ secrets.FLOPPYC_REPO_TOKEN }}
+          persist-credentials: false
+      - name: Exact R3 build with redacted diagnostic
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = e8f426a3de3c7aa305177b076425b8b3e749d5db
+          make clean >/dev/null 2>&1
+          set +e
+          make -j2 all WITH_SQLITE=0 WITH_INIH=1 GCC_OPT=-O2 > "$RUNNER_TEMP/build.log" 2>&1
+          rc=$?
+          set -e
+          python3 - "$RUNNER_TEMP/build.log" <<'PY'
+          import re, sys
+          for line in open(sys.argv[1], errors="replace"):
+              m = re.match(r"([^:\\s]+):([0-9]+):([0-9]+): (fatal error|error|warning): (.*)", line)
+              if m:
+                  path, row, col, kind, msg = m.groups()
+                  category = next((x for x in ("implicit declaration", "conflicting types", "undeclared", "No such file", "incompatible", "redefinition", "expected") if x in msg), "other")
+                  print(f"{path}:{row}:{col}: {kind}: {category}")
+              elif "undefined reference" in line:
+                  print("linker: undefined reference")
+          PY
+          echo "BUILD_RC=$rc"
+          exit "$rc"
