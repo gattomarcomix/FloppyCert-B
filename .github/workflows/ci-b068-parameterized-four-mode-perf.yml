@@ -1,5 +1,5 @@
 name: CI-B068 parameterized four-mode paired PERF
-run-name: "CI-B068 four-mode PERF ${{ inputs.baseline_sha || '05d08599f9f6c75ebfc32bcead097e270c55f76b' }} -> ${{ inputs.candidate_sha || 'd7b30ed243a1ded5d3cc38d5f5cece17bd8c5df5' }}"
+run-name: "CI-B068 four-mode PERF ${{ inputs.baseline_sha || '05d08599f9f6c75ebfc32bcead097e270c55f76b' }} -> ${{ inputs.candidate_sha || 'd1bd019da33a152b98c3b11c7ebd4fda6e91b52c' }}"
 
 on:
   push:
@@ -17,7 +17,7 @@ on:
         description: Full 40-character FloppyC candidate commit SHA
         required: true
         type: string
-        default: 'd7b30ed243a1ded5d3cc38d5f5cece17bd8c5df5'
+        default: 'd1bd019da33a152b98c3b11c7ebd4fda6e91b52c'
 
 permissions:
   contents: read
@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 180
     env:
       BASELINE_SHA: ${{ inputs.baseline_sha || '05d08599f9f6c75ebfc32bcead097e270c55f76b' }}
-      CANDIDATE_SHA: ${{ inputs.candidate_sha || 'd7b30ed243a1ded5d3cc38d5f5cece17bd8c5df5' }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha || 'd1bd019da33a152b98c3b11c7ebd4fda6e91b52c' }}
       FLAGS: WITH_SQLITE=0 WITH_INIH=1 GCC_OPT=-O2 BABYC_ENABLE_TOKEN=0 BABYC_ENABLE_TREE=0
 
     steps:
