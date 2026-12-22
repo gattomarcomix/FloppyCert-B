@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/ci-b075-perf-methodology-compliant.yml'
+      - '.github/workflows/ci-b075-perf-margin-replay.yml'
   workflow_dispatch:
     inputs:
       baseline_sha:
