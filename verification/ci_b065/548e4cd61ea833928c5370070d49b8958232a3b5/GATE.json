@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "ci": "CI-B065",
+  "source_repository": "gattomarcomix/FloppyC",
+  "source_branch": "ci/group-b-platform-native",
+  "source_sha": "548e4cd61ea833928c5370070d49b8958232a3b5",
+  "parent_sha": "806114710977d1a7b4a1b7abe0ba5038afc60f3c",
+  "gate": "DIAGNOSTIC_BYTECODE_SAN_TIMEOUT_REPLAY",
+  "status": "BLOCKED",
+  "run_id": 51067983391,
+  "run_url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51067983391",
+  "job_id": 157680932932,
+  "workflow_commit": "785c5c606e8f08704aa1269a31e433d63970fa94",
+  "artifact_id": 17550672962,
+  "artifact_sha256": "e89b99d1468ef6b6e38657e9332c5965aa1e8424625b334e9d49aa85a67c7072",
+  "artifact_name": "ci-b065-isolated-san-2358-2387-548e4cd61ea833928c5370070d49b8958232a3b5",
+  "toolchain": {
+    "compiler": "GCC 15.2.0",
+    "runner_os": "Linux 7.0.0-1021-aws x86_64",
+    "runner_id": "GitHub Actions 1000006951",
+    "sanitizers": ["ASan", "UBSan"],
+    "build_flags": "WITH_SQLITE=1 WITH_INIH=1 GCC_OPT=-O1 -g BABYC_ENABLE_TOKEN=0 BABYC_ENABLE_TREE=0",
+    "fallback_disabled": true,
+    "timeout_seconds": 60,
+    "runner_sha256": "d62fecdda0ad63142d72e398bba030b774b42841ec7c35f2f4f212020756d639"
+  },
+  "builds": {
+    "parent": {
+      "status": "BLOCKED",
+      "exit_code": 2,
+      "diagnostic": "posix/posix_stat.c:377:18: implicit declaration of BabyPosixFdAcquireNativeLease",
+      "log_sha256": "8e3a38fd267c543f137809b9af14de8565e5f78a57ad65bd7faaf984de827ca2"
+    },
+    "candidate": {
+      "status": "PASS",
+      "exit_code": 0,
+      "binary_sha256": "5be17f5706161cdd865bd80937cf6d42e36bca86e01f7b7514889bf7ab497ed9",
+      "build_log_sha256": "627bb6f01ac2a5a7f8c907c17741387da89ff2ab1eea4a849176f6dd6ae368dc"
+    }
+  },
+  "candidate_replay": {
+    "bytecode_off": {
+      "2358_vm_mono_wide_fibonacci": {
+        "status": "FAIL",
+        "timed_out": true,
+        "timeout_seconds": 60,
+        "raw_sha256": "6e2dff73115baca074dfe903ea2a1fc8d1578a3540db7c7c7f1ef24bbba4cd05",
+        "console_sha256": "5a39038e139326e03831abd6eb2ce8784284a81e8da71894cead9a9958a79bc0",
+        "elapsed_process_seconds": 60.1
+      },
+      "2387_expr_relational": {
+        "status": "PASS",
+        "timed_out": false,
+        "return_code": 0,
+        "raw_sha256": "6e2dff73115baca074dfe903ea2a1fc8d1578a3540db7c7c7f1ef24bbba4cd05"
+      },
+      "console_sha256": "5a39038e139326e03831abd6eb2ce8784284a81e8da71894cead9a9958a79bc0",
+      "wall_seconds": 115.79,
+      "user_cpu_seconds": 115.42,
+      "system_cpu_seconds": 0.28
+    },
+    "bytecode_on": {
+      "2358_vm_mono_wide_fibonacci": {
+        "status": "PASS",
+        "timed_out": false,
+        "return_code": 0,
+        "elapsed_process_seconds": 47.2,
+        "raw_sha256": "c2a7d3c64cf0209dc794ad2380715ec0dce8ce4f7fd05321bca409605917ebd9",
+        "console_sha256": "d703fe9735c60eb09601e87152ec8f07c7544da031ad61f482634e3caf4921b7",
+        "wall_seconds": 47.63,
+        "user_cpu_seconds": 47.39,
+        "system_cpu_seconds": 0.23
+      }
+    }
+  },
+  "fixture_hashes": {
+    "2358.c": "9c9c31bbe6b91c53a376527d84df500bda208e616d3d01e3f65233b647270953",
+    "2358.expect": "ab31e56dc9814aa05b6e5e079ecff5fb8d291fd28abcdf8704aac2ec06ba801b",
+    "2387.c": "918d2a65fea19cabb4935b347c717f71372470a1320fe327faa85d58807ea4cf",
+    "2387.expect": "5b1b3955ef441718a490daf519513716a160c11c38ad7caaa10af048492a5c8e"
+  },
+  "decision": {
+    "parent_candidate_comparison": "NOT_POSSIBLE_PARENT_BUILD_BLOCKED",
+    "regression_attribution": "UNDETERMINED",
+    "full_san_gate": "NOT_PASSED",
+    "promotion": false,
+    "next_action": "Keep the original CI-B054 full SAN FAIL. Route the parent build blocker to its source owner / LINE 0 for an independently fixed baseline SHA, then rerun the exact parent-versus-candidate diagnostic; do not infer inheritance or regression from this one-sided replay."
+  },
+  "scope_note": "This is a diagnostic replay only. It is not a full four-mode SAN gate, not a paired PERF gate, and not a promotion certificate."
+}
