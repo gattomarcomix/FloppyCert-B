@@ -1,0 +1,168 @@
+name: CI-B063 paired PERF A/A and interleaved A/B
+run-name: 'CI-B063 baseline 904a0202 candidate 548e4cd6'
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ci-b063-paired-perf.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  paired-perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      BASELINE_SHA: 904a020208737a0b73dfad4ef1d96aec89c80f41
+      CANDIDATE_SHA: 548e4cd61ea833928c5370070d49b8958232a3b5
+      FLAGS: WITH_SQLITE=0 WITH_INIH=1 GCC_OPT=-O2 BABYC_ENABLE_TOKEN=0 BABYC_ENABLE_TREE=0
+    steps:
+      - name: Checkout FloppyCert-B
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Checkout exact baseline source
+        uses: actions/checkout@v5
+        with:
+          repository: gattomarcomix/FloppyC
+          ref: ${{ env.BASELINE_SHA }}
+          token: ${{ secrets.FLOPPYC_REPO_TOKEN }}
+          path: work/baseline
+          persist-credentials: false
+
+      - name: Checkout exact candidate source
+        uses: actions/checkout@v5
+        with:
+          repository: gattomarcomix/FloppyC
+          ref: ${{ env.CANDIDATE_SHA }}
+          token: ${{ secrets.FLOPPYC_REPO_TOKEN }}
+          path: work/candidate
+          persist-credentials: false
+
+      - name: Verify immutable SHAs and identical benchmark assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C work/baseline rev-parse HEAD)" = "$BASELINE_SHA"
+          test "$(git -C work/candidate rev-parse HEAD)" = "$CANDIDATE_SHA"
+          for f in bench/MANIFEST.yml bench/cases/classic/fib_rec.c bench/runners/lib_bench.py; do
+            cmp "work/baseline/$f" "work/candidate/$f"
+          done
+          mkdir -p evidence
+
+      - name: Build exact baseline and candidate with identical flags
+        shell: bash
+        run: |
+          set -euo pipefail
+          gcc --version | head -n 1 | tee evidence/toolchain.txt
+          make --version | head -n 1 | tee -a evidence/toolchain.txt
+          make -C work/baseline clean
+          make -C work/baseline -j2 all $FLAGS 2>&1 | tee evidence/build-baseline.log
+          test -s work/baseline/babyc
+          cp work/baseline/babyc work/babyc-baseline
+          make -C work/candidate clean
+          make -C work/candidate -j2 all $FLAGS 2>&1 | tee evidence/build-candidate.log
+          test -s work/candidate/babyc
+          cp work/candidate/babyc work/babyc-candidate
+          sha256sum work/babyc-baseline work/babyc-candidate | tee evidence/binary-sha256.txt
+
+      - name: Same-binary A/A noise and interleaved/reversed A/B
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, statistics, sys
+          from pathlib import Path
+          root = Path.cwd()
+          sys.path.insert(0, str(root / "work/candidate/bench/runners"))
+          from lib_bench import mode_env, run_once
+          baseline = root / "work/babyc-baseline"
+          candidate = root / "work/babyc-candidate"
+          src = root / "work/candidate/bench/cases/classic/fib_rec.c"
+          modes = ("linear_no_accel", "linear_accel", "bytecode_no_accel", "bytecode_accel")
+          def sha(p):
+              h=hashlib.sha256()
+              with p.open("rb") as f:
+                  for block in iter(lambda:f.read(1024*1024), b""): h.update(block)
+              return h.hexdigest()
+          def measure(binary, mode):
+              rc, out, seconds = run_once([str(binary), str(src)], mode_env(mode), timeout=120, cwd=src.parent)
+              if rc != 0 or out == "TIMEOUT":
+                  raise RuntimeError(f"{binary.name}/{mode}: rc={rc}, output={out[:160]}")
+              return seconds, out
+          result = {
+              "schema_version": 1,
+              "baseline_sha": os.environ["BASELINE_SHA"],
+              "candidate_sha": os.environ["CANDIDATE_SHA"],
+              "compiler": os.popen("gcc --version | head -n 1").read().strip(),
+              "flags": os.environ["FLAGS"],
+              "benchmark": "classic.fib_rec",
+              "runs_per_stream": 5,
+              "warmups_per_binary_mode": 1,
+              "binary_sha256": {"baseline": sha(baseline), "candidate": sha(candidate)},
+              "source_sha256": sha(src),
+              "modes": {},
+          }
+          for mode in modes:
+              env = mode_env(mode)
+              # Warm up both immutable binaries before collecting samples.
+              for binary in (baseline, candidate):
+                  rc, out, _ = run_once([str(binary), str(src)], env, timeout=120, cwd=src.parent)
+                  if rc != 0 or out == "TIMEOUT":
+                      raise RuntimeError(f"warmup failed: {binary.name}/{mode}, rc={rc}")
+              # A/A: the exact same baseline executable is sampled in two
+              # interleaved streams, exposing within-runner timing noise/drift.
+              aa = {"A1": [], "A2": []}
+              for i in range(5):
+                  for label in ("A1", "A2"):
+                      t, out = measure(baseline, mode)
+                      aa[label].append(t)
+              # A/B: alternate order each pair to counter order/thermal bias.
+              ab = {"baseline": [], "candidate": []}
+              for order in (("baseline","candidate"),("candidate","baseline"),
+                            ("baseline","candidate"),("candidate","baseline"),
+                            ("baseline","candidate")):
+                  outputs = {}
+                  for label in order:
+                      binary = baseline if label == "baseline" else candidate
+                      t, out = measure(binary, mode)
+                      ab[label].append(t)
+                      outputs[label] = out
+                  if outputs["baseline"] != outputs["candidate"]:
+                      raise RuntimeError(f"output mismatch in {mode}")
+              med_aa1 = statistics.median(aa["A1"])
+              med_aa2 = statistics.median(aa["A2"])
+              med_base = statistics.median(ab["baseline"])
+              med_cand = statistics.median(ab["candidate"])
+              delta = (med_cand / med_base - 1.0) * 100.0
+              result["modes"][mode] = {
+                  "aa_seconds": aa,
+                  "aa_median_delta_pct": (med_aa2 / med_aa1 - 1.0) * 100.0,
+                  "aa_stdev_seconds": {
+                      "A1": statistics.stdev(aa["A1"]),
+                      "A2": statistics.stdev(aa["A2"]),
+                  },
+                  "ab_seconds": ab,
+                  "baseline_median_seconds": med_base,
+                  "candidate_median_seconds": med_cand,
+                  "candidate_delta_pct": delta,
+                  "hard_fail_gt_5pct": delta > 5.0,
+              }
+          result["status"] = "FAIL" if any(v["hard_fail_gt_5pct"] for v in result["modes"].values()) else "PASS"
+          Path("evidence/ci-b063-paired-perf.json").write_text(json.dumps(result, indent=2)+"\n")
+          print(json.dumps(result, indent=2))
+          if result["status"] != "PASS":
+              raise SystemExit("CI-B063 PERF HARD FAIL: >5% regression in at least one canonical cell")
+          PY
+
+      - name: Upload immutable paired evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-b063-paired-perf-${{ env.CANDIDATE_SHA }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
