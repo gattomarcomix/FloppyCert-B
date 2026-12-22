@@ -1,0 +1,33 @@
+{
+  "ci": "CI-B054-PERF",
+  "baseline_sha": "904a020208737a0b73dfad4ef1d96aec89c80f41",
+  "immediate_parent_sha": "806114710977d1a7b4a1b7abe0ba5038afc60f3c",
+  "candidate_sha": "548e4cd61ea833928c5370070d49b8958232a3b5",
+  "baseline_identity": {
+    "ci": "CI-B050",
+    "r3_status": "PASS",
+    "r3_run_id": 50906834693
+  },
+  "candidate_identity": {
+    "ci": "CI-B054",
+    "r3_status": "PASS",
+    "r3_run_id": 50928936350
+  },
+  "paired_perf": {
+    "status": "FAIL",
+    "threshold_pct": 5.0,
+    "workloads": 9,
+    "modes": 4,
+    "cells": 36,
+    "runs": 5,
+    "warmups": 1,
+    "baseline_build_rc": 0,
+    "baseline_perf_rc": 0,
+    "candidate_build_rc": 0,
+    "candidate_perf_rc": 0,
+    "baseline_policy": "CI-B050 last R3-qualified ancestor; exact SHA, identical runner/manifest/toolchain; not immediate parent"
+  },
+  "workflow_run_id": "50938110402",
+  "workflow_run_url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/50938110402",
+  "promotion": false
+}
