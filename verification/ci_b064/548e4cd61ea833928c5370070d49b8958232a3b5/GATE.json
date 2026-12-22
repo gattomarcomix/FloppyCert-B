@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "ci": "CI-B064",
+  "status": "PASS",
+  "scope": "Bytecode-only diagnostic; not the canonical 36-cell full PERF gate",
+  "workflow_commit": "699e55daa7783e42c271ff0aca288849f7bc876c",
+  "workflow_run_id": 51056293151,
+  "workflow_job_id": 157640866543,
+  "artifact_id": 17546801972,
+  "artifact_sha256": "632746749c077e95f6c69fdd3f860996b78e0fe8f6bed0c7ec650a9413139682",
+  "baseline_sha": "904a020208737a0b73dfad4ef1d96aec89c80f41",
+  "candidate_sha": "548e4cd61ea833928c5370070d49b8958232a3b5",
+  "compiler": "GCC 15.2.0",
+  "build_flags": "WITH_SQLITE=0 WITH_INIH=1 GCC_OPT=-O2 BABYC_ENABLE_TOKEN=0 BABYC_ENABLE_TREE=0",
+  "binary_sha256": {
+    "baseline": "cfcbad48b25280777551498e68fa9724e64ce3dc0a7826571c48c1a263b43811",
+    "candidate": "a81892aa329443c7e2d3a3879f390539d05e35511fa8b5d632b583534b14f325"
+  },
+  "method": "calibrated repeated process batches; common repeat count per baseline/candidate cell; two interleaved A/A streams and five alternating A/B batches",
+  "batch_target_seconds": 0.5,
+  "timeout_seconds": 120,
+  "thresholds": {
+    "candidate_delta_hard_fail_if_greater_than_pct": 5.0,
+    "aa_abs_drift_inconclusive_if_greater_than_pct": 5.0
+  },
+  "summary": {
+    "cells": 18,
+    "aa_inconclusive_cells": 0,
+    "candidate_hard_fail_cells": 0,
+    "max_abs_aa_drift_pct": 2.187307135587,
+    "max_candidate_delta_pct": 1.839337136814,
+    "min_candidate_delta_pct": -2.748377614454
+  },
+  "cells": [
+    ["classic.collatz","bytecode_no_accel",0.319899482011,0.041744598587,5],
+    ["classic.collatz","bytecode_accel",-1.919985209373,-0.227114483033,5],
+    ["classic.crc","bytecode_no_accel",-1.199356342736,-2.482539941721,24],
+    ["classic.crc","bytecode_accel",0.324996137969,-2.748377614454,21],
+    ["classic.fib_rec","bytecode_no_accel",-1.197496005019,-1.084053209219,4],
+    ["classic.fib_rec","bytecode_accel",0.590871777063,-0.441953547102,126],
+    ["classic.fib_rec_count","bytecode_no_accel",1.075571011123,0.808913174138,4],
+    ["classic.fib_rec_count","bytecode_accel",2.187307135587,0.525448151980,4],
+    ["classic.isort","bytecode_no_accel",0.012850328326,-0.744917632460,4],
+    ["classic.isort","bytecode_accel",0.793673366082,1.839337136814,4],
+    ["classic.matmul","bytecode_no_accel",-1.297559043468,1.323679572356,3],
+    ["classic.matmul","bytecode_accel",0.856483560291,1.453724595332,4],
+    ["classic.sieve","bytecode_no_accel",-1.402313532142,-0.438639877384,2],
+    ["classic.sieve","bytecode_accel",-0.422323419408,-0.523332528185,2],
+    ["classic.structs","bytecode_no_accel",-1.510825356221,1.542273334193,3],
+    ["classic.structs","bytecode_accel",-1.266202150683,-0.884141583221,3],
+    ["classic.tri","bytecode_no_accel",0.102863538222,0.594198901616,2],
+    ["classic.tri","bytecode_accel",0.333238785590,-1.247424000931,129]
+  ],
+  "cell_columns": ["workload","mode","aa_median_delta_pct","candidate_delta_pct","repeats_per_batch"],
+  "disposition": "Preserve CI-B054 full 36-cell FAIL and CI-B063 diagnostic FAIL unchanged. No promotion or full PERF certification implied."
+}
