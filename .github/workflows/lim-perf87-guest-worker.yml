@@ -1,0 +1,155 @@
+name: LIM-PERF87 exact-SHA guest four-axis worker
+run-name: 'LIM-PERF87 guest 7383de9917d8a8bd1ed17957102fb7ed608c0470'
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/lim-perf87-guest-worker.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lim-perf87-guest-7383de9917d8a8bd1ed17957102fb7ed608c0470
+  cancel-in-progress: false
+
+jobs:
+  guest-four-axis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SOURCE_SHA: 7383de9917d8a8bd1ed17957102fb7ed608c0470
+      SOURCE_REPO: gattomarcomix/FloppyC
+      STAGING: ${{ github.workspace }}/staging-lim-perf87
+    steps:
+      - name: Checkout FloppyCert-B worker
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Validate private source access
+        shell: bash
+        env:
+          FLOPPYC_REPO_TOKEN: ${{ secrets.FLOPPYC_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$FLOPPYC_REPO_TOKEN" || {
+            echo "BLOCKED_SOURCE_ACCESS: configure FLOPPYC_REPO_TOKEN with read-only FloppyC access"
+            exit 1
+          }
+
+      - name: Checkout exact FloppyC runtime SHA
+        uses: actions/checkout@v5
+        with:
+          repository: gattomarcomix/FloppyC
+          ref: ${{ env.SOURCE_SHA }}
+          token: ${{ secrets.FLOPPYC_REPO_TOKEN }}
+          path: work/floppyc
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify source identity and immutable worker inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual="$(git -C work/floppyc rev-parse HEAD)"
+          test "$actual" = "$SOURCE_SHA" || {
+            echo "SOURCE_SHA_MISMATCH actual=$actual expected=$SOURCE_SHA"
+            exit 1
+          }
+          test -f work/floppyc/verification/lim_perf87_initmap_geometry/run_guest.py
+          test -f work/floppyc/verification/lim_perf87_initmap_geometry/process_capture.py
+          test -f work/floppyc/verification/lim_perf87_initmap_geometry/guest_large_frame.c
+          mkdir -p "$STAGING"
+          {
+            echo "SOURCE_SHA=$actual"
+            echo "WORKER_SHA256=$(sha256sum work/floppyc/verification/lim_perf87_initmap_geometry/run_guest.py | cut -d' ' -f1)"
+            echo "CAPTURE_SHA256=$(sha256sum work/floppyc/verification/lim_perf87_initmap_geometry/process_capture.py | cut -d' ' -f1)"
+            echo "FIXTURE_SHA256=$(sha256sum work/floppyc/verification/lim_perf87_initmap_geometry/guest_large_frame.c | cut -d' ' -f1)"
+            echo "GCC_VERSION=$(gcc -dumpfullversion -dumpversion)"
+            echo "RUNNER_NAME=$RUNNER_NAME"
+            echo "RUNNER_OS=$RUNNER_OS"
+            echo "RUN_ID=$GITHUB_RUN_ID"
+          } | tee "$STAGING/source-identity.txt"
+          git -C work/floppyc status --short
+
+      - name: Build exact FloppyC source for guest replay
+        shell: bash
+        run: |
+          set +e
+          make -C work/floppyc clean > "$STAGING/build.log" 2>&1
+          clean_rc=$?
+          if [ "$clean_rc" -eq 0 ]; then
+            make -C work/floppyc -j2 all WITH_SQLITE=0 WITH_INIH=1 GCC_OPT=-O2 >> "$STAGING/build.log" 2>&1
+            build_rc=$?
+          else
+            build_rc=$clean_rc
+          fi
+          echo "BUILD_RC=$build_rc" | tee "$STAGING/build-status.txt"
+          if [ -s work/floppyc/babyc ]; then
+            sha256sum work/floppyc/babyc | tee "$STAGING/binary-sha256.txt"
+          fi
+          echo "BUILD_RC=$build_rc" >> "$GITHUB_ENV"
+          exit 0
+
+      - name: Run exact-SHA LIM-PERF87 guest axes (60s each)
+        shell: bash
+        run: |
+          set +e
+          if [ "${BUILD_RC:-99}" -eq 0 ] && [ -s work/floppyc/babyc ]; then
+            python3 work/floppyc/verification/lim_perf87_initmap_geometry/run_guest.py \
+              work/floppyc/babyc "$STAGING/guest-results.json" "$SOURCE_SHA" \
+              > "$STAGING/guest-console.log" 2>&1
+            guest_rc=$?
+          else
+            echo "GUEST_REPLAY_NOT_RUN_BUILD_RC=${BUILD_RC:-99}" | tee "$STAGING/guest-console.log"
+            guest_rc=90
+          fi
+          echo "GUEST_RC=$guest_rc" | tee "$STAGING/guest-status.txt"
+          echo "GUEST_RC=$guest_rc" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          import hashlib, json, os, platform
+          from pathlib import Path
+          root=Path(os.environ["STAGING"])
+          results=root/"guest-results.json"
+          rows=json.loads(results.read_text()) if results.is_file() else []
+          record={
+            "schema_version":1,
+            "gate":"LIM_PERF87_GUEST_FOUR_AXIS",
+            "source_repository":os.environ["SOURCE_REPO"],
+            "source_sha":os.environ["SOURCE_SHA"],
+            "workflow_run_id":int(os.environ["GITHUB_RUN_ID"]),
+            "workflow_run_url":"https://github.com/"+os.environ["GITHUB_REPOSITORY"]+"/actions/runs/"+os.environ["GITHUB_RUN_ID"],
+            "runner_name":os.environ.get("RUNNER_NAME"),
+            "runner_os":platform.platform(),
+            "gcc_version":os.popen("gcc -dumpfullversion -dumpversion").read().strip(),
+            "build_rc":int(os.environ.get("BUILD_RC","99")),
+            "guest_rc":int(os.environ.get("GUEST_RC","99")),
+            "expected_axes":["linear/0","linear/1","bytecode/0","bytecode/1"],
+            "axis_count":len(rows),
+            "axis_results":[{"engine":r.get("engine"),"accel":r.get("accel"),"ok":r.get("ok"),"rc":r.get("rc"),"audit_rc":r.get("audit_rc")} for r in rows],
+            "binary_sha256":(root/"binary-sha256.txt").read_text().split()[0] if (root/"binary-sha256.txt").is_file() else None,
+            "status":"PASS" if int(os.environ.get("BUILD_RC","99"))==0 and int(os.environ.get("GUEST_RC","99"))==0 and len(rows)==4 and all(r.get("ok") for r in rows) else "FAIL_OR_NOT_RUN"
+          }
+          (root/"metadata.json").write_text(json.dumps(record,indent=2)+"\n")
+          print(json.dumps(record,indent=2))
+          PY
+
+      - name: Upload immutable exact-SHA guest evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lim-perf87-guest-7383de9917d8a8bd1ed17957102fb7ed608c0470
+          path: staging-lim-perf87/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Enforce four-axis result
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${BUILD_RC:-99}" -eq 0
+          test "${GUEST_RC:-99}" -eq 0
