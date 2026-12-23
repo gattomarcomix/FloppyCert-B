@@ -1,5 +1,5 @@
-name: CI-B071 exact immediate-parent and candidate SAN replay
-run-name: 'CI-B071 controlled repeat 2358/2387 SAN — B053 parent vs B054 candidate'
+name: CI-B077 extended 300-second candidate SAN diagnostic
+run-name: 'CI-B077 extended 300s SAN diagnosis — exact B054 candidate'
 
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
       CANDIDATE_SHA: 548e4cd61ea833928c5370070d49b8958232a3b5
       TEST_IDS_OFF: 2358,2387
       TEST_IDS_ON: 2358,2387
-      SAN_TIMEOUT_SECONDS: 60
+      SAN_TIMEOUT_SECONDS: 300
       SAN_CC: gcc -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all
       STAGING: ${{ github.workspace }}/staging-ci-b071
 
@@ -122,7 +122,7 @@ jobs:
           cat /proc/sys/kernel/core_pattern >> "$STAGING/runtime-limits.txt"
           ulimit -a >> "$STAGING/runtime-limits.txt"
 
-      - name: Replay original 60-second SAN cases on exact parent and candidate
+      - name: Replay original SAN cases with extended 300-second diagnostic timeout on exact candidate
         shell: bash
         run: |
           set +e
