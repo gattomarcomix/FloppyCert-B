@@ -162,10 +162,10 @@ jobs:
           from pathlib import Path
           out=Path(os.environ["STAGING"])
           record={
-            "ci":"CI-B071","parent_sha":os.environ["PARENT_SHA"],
+            "ci":"CI-B077","parent_sha":os.environ["PARENT_SHA"],
             "candidate_sha":os.environ["CANDIDATE_SHA"],
             "tests":{"bytecode_off":["2358","2387"],"bytecode_on":["2358","2387"]},
-            "timeout_seconds":60,"sanitizers":["ASan","UBSan"],
+            "timeout_seconds":300,"sanitizers":["ASan","UBSan"],
             "sqlite":True,"fallback_disabled":True,"tree_enabled":False,
             "parent_build_rc":int(os.environ.get("PARENT_BUILD_RC","99")),
             "candidate_build_rc":int(os.environ.get("CANDIDATE_BUILD_RC","99")),
@@ -180,7 +180,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ci-b071-isolated-san-2358-2387-${{ env.CANDIDATE_SHA }}
+          name: ci-b077-extended-san-2358-2387-${{ env.CANDIDATE_SHA }}
           path: staging-ci-b071/
           if-no-files-found: error
           retention-days: 30
