@@ -1,0 +1,23 @@
+{
+  "event": "RECONCILIATION_READY",
+  "id": "IHR-LINE0B-CI-B012-20261223-1814",
+  "issuer": "LINE-0.B",
+  "recipients": [
+    "LINE-0"
+  ],
+  "source_commit": "23b89c52556acbd47f8647e5c3eb4ced302e8612",
+  "files": [
+    {
+      "path": "posix/posix_more.c",
+      "sha256": "7c5908793e7a3833df87d3a4c74433db8f6cc339a79b827327879a463f6f9904"
+    },
+    {
+      "path": "tests/4521_posix_poll_argument_range.c",
+      "sha256": "92be85b84cf7e8d810aa40f647c8fa09dd52c75746cf835ab8ee330e8a9551a8"
+    }
+  ],
+  "status": "RECONCILED",
+  "baseline_promoted": false,
+  "certification": "PENDING",
+  "timestamp": "2026-12-23T17:14:00Z"
+}
