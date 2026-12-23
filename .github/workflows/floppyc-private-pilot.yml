@@ -105,6 +105,21 @@ jobs:
           echo "R3_MAKE_VERSION=$(make --version | head -n 1)"
           cd floppyc-real
           make clean >/dev/null 2>&1
-          make -j2 all WITH_SQLITE=0 WITH_INIH=1 GCC_OPT=-O2 >/dev/null 2>&1
+          make -j2 all WITH_SQLITE=0 WITH_INIH=1 GCC_OPT=-O2 2>&1 | tee "$RUNNER_TEMP/floppyc-r3-build.log"
           test -s babyc
           echo "R3_BUILD_PASS"
+      - name: Publish R3 build diagnostics
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f "$RUNNER_TEMP/floppyc-r3-build.log" ]]; then
+            {
+              echo "### R3 GCC build output (last 160 lines)"
+              echo '```text'
+              tail -n 160 "$RUNNER_TEMP/floppyc-r3-build.log"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "R3 build log was not created; build step may not have started." >> "$GITHUB_STEP_SUMMARY"
+          fi
