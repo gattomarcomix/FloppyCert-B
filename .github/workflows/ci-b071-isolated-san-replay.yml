@@ -1,5 +1,5 @@
 name: CI-B071 exact immediate-parent and candidate SAN replay
-run-name: 'CI-B071 2358/2387 isolated SAN replay'
+run-name: 'CI-B071 controlled repeat 2358/2387 SAN — B053 parent vs B054 candidate'
 
 on:
   push:
@@ -102,6 +102,25 @@ jobs:
           echo "PARENT_BUILD_RC=$parent_rc" >> "$GITHUB_ENV"
           echo "CANDIDATE_BUILD_RC=$candidate_rc" >> "$GITHUB_ENV"
           exit 0
+
+      - name: Capture exact ELF section, segment and symbol layouts
+        shell: bash
+        run: |
+          set -euo pipefail
+          for label in parent candidate; do
+            binary="work/$label/babyc"
+            if [[ -x "$binary" ]]; then
+              readelf -W -h -l -S -s "$binary" > "$STAGING/elf-$label-readelf.txt"
+              size -A "$binary" > "$STAGING/elf-$label-size.txt"
+              nm -n "$binary" > "$STAGING/elf-$label-symbols.txt"
+            else
+              echo "binary missing after build" > "$STAGING/elf-$label-missing.txt"
+            fi
+          done
+          ulimit -c unlimited
+          printf 'core_pattern=' > "$STAGING/runtime-limits.txt"
+          cat /proc/sys/kernel/core_pattern >> "$STAGING/runtime-limits.txt"
+          ulimit -a >> "$STAGING/runtime-limits.txt"
 
       - name: Replay original 60-second SAN cases on exact parent and candidate
         shell: bash
