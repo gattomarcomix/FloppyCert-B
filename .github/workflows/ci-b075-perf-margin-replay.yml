@@ -1,5 +1,5 @@
-name: CI-B075 methodology-compliant four-mode paired PERF
-run-name: "CI-B075 four-mode PERF ${{ inputs.baseline_sha || '904a020208737a0b73dfad4ef1d96aec89c80f41' }} -> ${{ inputs.candidate_sha || '548e4cd61ea833928c5370070d49b8958232a3b5' }}"
+name: CI-B078 extended-duration four-mode paired PERF
+run-name: "CI-B078 extended-duration PERF ${{ inputs.baseline_sha || '904a020208737a0b73dfad4ef1d96aec89c80f41' }} -> ${{ inputs.candidate_sha || '548e4cd61ea833928c5370070d49b8958232a3b5' }}"
 
 on:
   push:
@@ -136,7 +136,7 @@ jobs:
               ("classic.tri", "bench/cases/classic/tri.c"),
           ]
           modes = ("linear_no_accel", "linear_accel", "bytecode_no_accel", "bytecode_accel")
-          TARGET_BATCH_SECONDS = 1.25
+          TARGET_BATCH_SECONDS = 2.5
           MAX_REPEATS = 2048
           NOISE_LIMIT_PCT = 5.0
           AA_BATCHES = 20
@@ -285,19 +285,19 @@ jobs:
               result["status"] = "INCONCLUSIVE"
           else:
               result["status"] = "PASS"
-          Path("evidence/ci-b068-four-mode-paired-perf.json").write_text(
+          Path("evidence/ci-b078-four-mode-paired-perf.json").write_text(
               json.dumps(result, indent=2) + "\n", encoding="utf-8"
           )
           print(json.dumps(result, indent=2))
           if result["status"] != "PASS":
-              raise SystemExit("CI-B075 non-PASS: preserve >5% hard FAILs; A/A noise >5% is INCONCLUSIVE")
+              raise SystemExit("CI-B078 non-PASS: preserve >5% hard FAILs; A/A noise >5% is INCONCLUSIVE")
           PY
 
       - name: Upload immutable paired PERF evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ci-b075-four-mode-paired-perf-${{ env.CANDIDATE_SHA }}
+          name: ci-b078-four-mode-paired-perf-${{ env.CANDIDATE_SHA }}
           path: evidence/
           if-no-files-found: error
           retention-days: 30
