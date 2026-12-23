@@ -1,0 +1,19 @@
+{
+  "event": "RECONCILIATION_READY",
+  "id": "IHR-LINE0B-CI-B011-20261223-1745",
+  "issuer": "LINE-0.B",
+  "recipients": [
+    "LINE-0"
+  ],
+  "source_commit": "047adeb8122db5e257e2e034661a49c8bec53902",
+  "files": [
+    {
+      "path": "tests/posix/fd_reuse.c",
+      "sha256": "534e9fc58fa4b86b37b7a8fcbfc4c87de3592b2cd97ee1f060a4fbd8e526deb1"
+    }
+  ],
+  "status": "RECONCILED",
+  "baseline_promoted": false,
+  "certification": "PENDING",
+  "timestamp": "2026-12-23T16:45:00Z"
+}
