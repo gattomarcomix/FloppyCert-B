@@ -35,6 +35,7 @@ MANUAL_ONLY = {
     "floppyc-san-gate-experimental.yml",
     "independent-evidence-consumer.yml",
     "runner-diagnostic.yml",
+    "lim-perf87-guest-worker.yml",
 }
 R3 = "floppyc-private-pilot.yml"
 SCHEDULE_DISPATCH = {f"floppycert-poller-sched-{i:02d}.yml" for i in range(12)} | {"floppycert-poller-sched-b.yml", "floppycert-poller-sched-c.yml"}
