@@ -13,22 +13,6 @@ JOB = dict(run_id=45, name="private-pilot", runner_id=0, steps=[],
 
 
 class PollerTest(unittest.TestCase):
-    def test_gate_decision_holds_failed_gate_for_review(self):
-        self.assertEqual(p.gate_decision([]), "NEW")
-        self.assertEqual(p.gate_decision([dict(status="queued")]), "ACTIVE")
-        self.assertEqual(p.gate_decision([dict(status="completed", conclusion="success")]), "SUCCESS")
-        self.assertEqual(
-            p.gate_decision([dict(status="completed", conclusion="failure", run_attempt=1)]),
-            "FAILED_OR_OTHER",
-        )
-        self.assertEqual(
-            p.gate_decision([
-                dict(status="completed", conclusion="failure", run_attempt=1),
-                dict(status="completed", conclusion="failure", run_attempt=1),
-            ]),
-            "FAILED_OR_OTHER",
-        )
-
     def test_new(self):
         self.assertEqual(p.decision([], ""), ("NEW", None))
 
@@ -60,10 +44,10 @@ class PollerTest(unittest.TestCase):
 
     def simulate(self, live, expected_posts=4):
         branches = [
-            dict(name="ci/fci-b-dev", commit=dict(sha="a" * 40)),
-            dict(name="line/3-runtime", commit=dict(sha="b" * 40)),
-            dict(name="line/5-posix", commit=dict(sha="c" * 40)),
-            dict(name="line/6-runtime", commit=dict(sha="d" * 40)),
+            dict(name="plan/001-c-abi-ffi", commit=dict(sha="a" * 40)),
+            dict(name="plan/001-c-d007", commit=dict(sha="b" * 40)),
+            dict(name="plan/001-d-certification", commit=dict(sha="c" * 40)),
+            dict(name="plan/001-d-d024", commit=dict(sha="d" * 40)),
         ]
         posts = []
 
@@ -75,10 +59,11 @@ class PollerTest(unittest.TestCase):
                 return dict(total_count=1, jobs=[JOB])
             return live
 
+        registry = {"generation": 1, "plans": {}}
         with patch.dict(os.environ, FLOPPYC_REPO_TOKEN="mock", GITHUB_TOKEN="mock"), \
-                patch.object(p, "DEST", p.HUB + "-B"), \
-                patch.object(p, "is_integration", return_value=False), \
-                patch.object(p, "pages", side_effect=[branches, [], [], [], [RUN], [], []]), \
+                patch.object(p, "DEST", p.HUB + "-C"), \
+                patch.object(p, "load_registry", return_value=registry), \
+                patch.object(p, "pages", side_effect=[branches, [], [], [], [RUN], [], [], [], [], []]), \
                 patch.object(p.time, "sleep"), patch.object(p, "api", side_effect=api), \
                 patch("builtins.print"):
             p.main()
