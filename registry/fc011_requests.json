@@ -341,9 +341,9 @@
         "SAN",
         "PERF"
       ],
-      "state": "RUNNING",
+      "state": "FAIL",
       "created_at": "2026-12-25T04:40:00Z",
-      "classification": "AWAITING_RESULTS",
+      "classification": "RECEIPT_VERIFIED",
       "dispatched_at": "2026-12-25T04:41:09Z",
       "gate_dispatches": {
         "R3": 204,
@@ -377,8 +377,8 @@
           "run_id": 51726182620,
           "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51726182620",
           "attempt": 1,
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "failure",
           "revision": "bb6d0252504fcb67f723efc6e545a82e59ab3147",
           "worker_workflow_sha": ""
         }
