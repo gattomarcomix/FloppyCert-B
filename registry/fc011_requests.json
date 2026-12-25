@@ -42,11 +42,23 @@
       "sha": "7ad163e841cca19d00d17ded34a9d1f9ca7c4d30",
       "service": "DEV_TEST",
       "test": "smoke",
-      "state": "PENDING",
+      "state": "RUNNING",
       "created_at": "2026-12-25T01:40:00Z",
       "notes": "Run WinAPI smoke suite including WINAPI_TEST_FAULT_INJECTION async pthread_create failure case; require exact SHA checkout and persistent receipt.",
-      "classification": "DISPATCH_ACCEPTED",
-      "dispatched_at": "2026-12-25T01:42:00Z"
+      "classification": "AWAITING_RESULTS",
+      "dispatched_at": "2026-12-25T01:42:00Z",
+      "run_id": 51703622309,
+      "evidence": [
+        {
+          "gate": "DEV_TEST",
+          "run_id": 51703622309,
+          "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51703622309",
+          "attempt": 1,
+          "status": "in_progress",
+          "conclusion": null,
+          "revision": "430657bba07f8c9103c878de71f09d233e56b07e"
+        }
+      ]
     },
     {
       "id": "CI-B019-FC013",
