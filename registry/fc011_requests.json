@@ -204,7 +204,7 @@
       "sha": "7c4d272fa5cbb8f14b57e84fcccbaa8440c1e4b9",
       "service": "DEV_TEST",
       "test": "winapi_smoke",
-      "state": "PENDING",
+      "state": "FAIL",
       "created_at": "2026-12-25T02:50:00Z",
       "execution": {
         "executor": "HOST_NATIVE",
@@ -214,8 +214,22 @@
         ]
       },
       "notes": "Exact retry after LINE0 compile fail 51710139120; fixture nested_dir now locally created with mkdtemp and removed with rmdir. Must compile and execute native WinAPI smoke with WINAPI_TEST_FAULT_INJECTION=1 and ENABLE_WTHREADS=1; do not treat generic smoke as equivalent.",
-      "classification": "DISPATCH_ACCEPTED",
-      "dispatched_at": "2026-12-25T02:50:21Z"
+      "classification": "RECEIPT_VERIFIED",
+      "dispatched_at": "2026-12-25T02:50:21Z",
+      "worker_workflow_sha": "3703cc7fe8f455b6e2c1e9dc3a6402659f54f26a",
+      "run_id": 51712319295,
+      "evidence": [
+        {
+          "gate": "DEV_TEST",
+          "run_id": 51712319295,
+          "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51712319295",
+          "attempt": 1,
+          "status": "completed",
+          "conclusion": "failure",
+          "revision": "c9cc8f03725c5a36f2c37b13e7707c0c4687aa96",
+          "worker_workflow_sha": "3703cc7fe8f455b6e2c1e9dc3a6402659f54f26a"
+        }
+      ]
     }
   ],
   "updated_at": "2026-12-25T03:52:00Z"
