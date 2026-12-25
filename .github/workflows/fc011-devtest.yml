@@ -31,6 +31,8 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - name: Validate FC011 worker contract
+        run: python3 -m unittest discover -s tools -p 'test_fc011_*.py' -v
       - name: Validate authorized request
         env:
           MARKER: ${{ secrets.FLOPPYC }}
@@ -39,12 +41,20 @@ jobs:
           test "$MARKER" = FLOPPYC
           [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$RID" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$ ]]
-          case "$TEST" in ""|smoke|build) ;; *) exit 2 ;; esac
+          case "$TEST" in ""|smoke|build|winapi_smoke) ;; *) exit 2 ;; esac
           jq -e --arg id "$RID" --arg sha "$SHA" --arg test "$TEST" '
             [.requests[] | select(.id == $id)] |
             length == 1 and (.[0] | .service == "DEV_TEST" and .sha == $sha
             and (.test // "") == $test and .state == "PENDING" and .dispatched_at != null)
           ' registry/fc011_requests.json >/dev/null
+          if [[ "$TEST" == "winapi_smoke" ]]; then
+            jq -e --arg id "$RID" '
+              [.requests[] | select(.id == $id)] |
+              length == 1 and (.[0].execution.executor == "HOST_NATIVE"
+              and .[0].execution.timeout_seconds == 60
+              and .[0].execution.tests == ["winapi_smoke"])
+            ' registry/fc011_requests.json >/dev/null
+          fi
       - uses: actions/checkout@v5
         with:
           repository: gattomarcomix/FloppyC
@@ -57,14 +67,41 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SHA"
-          make clean >/dev/null 2>&1
-          make -j2 all WITH_SQLITE=0 WITH_INIH=1 GCC_OPT=-O2 >/dev/null 2>&1
+          gcc_opt="-O2"
+          if [[ "$TEST" == "winapi_smoke" ]]; then gcc_opt="-O2 -DWINAPI_TEST_FAULT_INJECTION=1"; fi
+          make clean WITH_SQLITE=0 WITH_INIH=1 GCC_OPT="$gcc_opt" > "$RUNNER_TEMP/winapi-smoke-build.log" 2>&1
+          make -j2 all WITH_SQLITE=0 WITH_INIH=1 GCC_OPT="$gcc_opt" >> "$RUNNER_TEMP/winapi-smoke-build.log" 2>&1
           test -x babyc
       - name: Execute smoke
-        if: inputs.test != 'build'
+        if: inputs.test == '' || inputs.test == 'smoke'
         working-directory: candidate
         run: |
           set -euo pipefail
           printf '%s\n' '#include <stdio.h>' 'int main(void) { printf("FC011_OK\n"); return 0; }' > fc011_smoke.c
           timeout 60 ./babyc fc011_smoke.c > "$RUNNER_TEMP/smoke" 2>&1
           grep -Fxq FC011_OK "$RUNNER_TEMP/smoke"
+      - name: Execute native WinAPI smoke suite
+        if: inputs.test == 'winapi_smoke'
+        working-directory: candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t objects < <(find . -type f -name '*.o' ! -name './picoc.o' -print | sort)
+          test "${#objects[@]}" -gt 0
+          gcc -std=gnu17 -Wall -O2 -DWINAPI_TEST_FAULT_INJECTION=1 \
+            -DENABLE_WTHREADS=1 -DENABLE_WSHMEM=1 -DUNIX_HOST -DWITH_CSTDLIB_EXT \
+            -Iwinapi/include -I. -Ithird_party/sqlite -ffunction-sections -fdata-sections \
+            winapi/tests/smoke.c "${objects[@]}" -Wl,--gc-sections -lm -pthread -lrt -ldl \
+            -o winapi_smoke > "$RUNNER_TEMP/winapi-smoke-link.log" 2>&1
+          timeout 60s ./winapi_smoke > "$RUNNER_TEMP/winapi-smoke.log" 2>&1
+          grep -Fxq OK "$RUNNER_TEMP/winapi-smoke.log"
+      - name: Publish native WinAPI smoke evidence
+        if: always() && inputs.test == 'winapi_smoke'
+        uses: actions/upload-artifact@v4
+        with:
+          name: 'winapi-smoke-${{ inputs.source_sha }}'
+          path: |
+            ${{ runner.temp }}/winapi-smoke-build.log
+            ${{ runner.temp }}/winapi-smoke-link.log
+            ${{ runner.temp }}/winapi-smoke.log
+          if-no-files-found: warn
