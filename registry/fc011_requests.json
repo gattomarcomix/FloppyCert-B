@@ -70,7 +70,16 @@
           "revision": "ba42e0dd7335e61d969bf15f9273f62d12b3f81c",
           "worker_workflow_sha": ""
         }
-      ]
+      ],
+      "owner_approval": {
+        "event": "issue_comment",
+        "command": "/fc008 poll",
+        "poller_run_id": 51709637193,
+        "actor": "repository_owner",
+        "approval_guard": "FC008_OWNER_APPROVED=true"
+      },
+      "dispatch_mode": "existing GITHUB_TOKEN with actions:write; direct workflow_dispatch to the three authorized gate workflows; FC008_OWNER_TOKEN not used",
+      "credentials_exposed": false
     },
     {
       "id": "LINE6-ASYNC-PTHREAD-CREATE-7ad163e8",
@@ -209,5 +218,5 @@
       "dispatched_at": "2026-12-25T02:50:21Z"
     }
   ],
-  "updated_at": "2026-12-25T04:15:00Z"
+  "updated_at": "2026-12-25T03:52:00Z"
 }
