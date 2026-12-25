@@ -1950,6 +1950,26 @@
     "8060613392": {
       "type": "FC008",
       "created_at": "2026-12-25T08:09:45Z"
+    },
+    "8061111056": {
+      "type": "WORKFLOW_FAIL",
+      "gate": "BUILD",
+      "branch": "line/6-winapi",
+      "sha": "3c059a4130115f1c0bf18be8b1f8be340dfa31a3",
+      "run_id": "51755626322",
+      "conclusion": "failure",
+      "created_at": "2026-12-25T08:33:00Z",
+      "body": "WORKFLOW_FAIL\ngate: BUILD\nbranch: line/6-winapi\nsha: 3c059a4130115f1c0bf18be8b1f8be340dfa31a3\nrun_id: 51755626322\nrun_attempt: 1\nconclusion: failure\nsteps_available: 13\nlogs_available: False\napi_error: none\nsource_failure: WORKFLOW_FAIL\npromotion: BLOCKED\naction_owner: gattomarcomix/FloppyCert-B\nBINDING: certification request ended without a clean success. Investigate before further promotion.\nFCP"
+    },
+    "8061119120": {
+      "type": "BUILD_FAIL",
+      "gate": null,
+      "branch": null,
+      "sha": "3c059a4130115f1c0bf18be8b1f8be340dfa31a3",
+      "run_id": null,
+      "conclusion": null,
+      "created_at": "2026-12-25T08:33:23Z",
+      "body": "BUILD_FAIL\nowner: gattomarcomix/FloppyCert-B\nsha: 3c059a4130115f1c0bf18be8b1f8be340dfa31a3\napplicability: RECEIVED\naffected_lines: line/6-winapi\nreason: code-following applicability check\npromotion: BLOCKED\nFCP \u2014 blocks follow the code, not the hierarchy."
     }
   },
   "consumed_ids": [
@@ -2336,7 +2356,9 @@
     "8060432352",
     "8060438869",
     "8060444830",
-    "8060613392"
+    "8060613392",
+    "8061111056",
+    "8061119120"
   ],
-  "updated_at": "2026-12-25T08:31:48Z"
+  "updated_at": "2026-12-25T08:33:42Z"
 }
