@@ -342,7 +342,9 @@
         "PERF"
       ],
       "state": "PENDING",
-      "created_at": "2026-12-25T04:40:00Z"
+      "created_at": "2026-12-25T04:40:00Z",
+      "classification": "DISPATCHED_UNCONFIRMED",
+      "dispatched_at": "2026-12-25T04:41:09Z"
     }
   ],
   "updated_at": "2026-12-25T04:02:00Z"
