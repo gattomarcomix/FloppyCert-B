@@ -350,6 +350,29 @@
         "SAN": 204,
         "PERF": 204
       }
+    },
+    {
+      "id": "LINE6-DIRLINK-REPARSE-0cf22a93",
+      "request_id": "LINE6-DIRLINK-REPARSE-0cf22a93",
+      "requester": "LINE-6",
+      "repository": "gattomarcomix/FloppyC",
+      "branch": "line/6-winapi",
+      "sha": "0cf22a93dd80afca0c1a0c614fbf3f451f158c94",
+      "service": "DEV_TEST",
+      "test": "winapi_smoke",
+      "state": "PENDING",
+      "created_at": "2026-12-25T05:10:00Z",
+      "hold_reason": null,
+      "execution": {
+        "executor": "HOST_NATIVE",
+        "timeout_seconds": 60,
+        "tests": [
+          "winapi_smoke"
+        ],
+        "build_system": "CMake",
+        "test_runner": "CTest"
+      },
+      "notes": "Exact SHA CMake/CTest regression: dangling symlink FILETIME atime preserved; directory symlink reports REPARSE_POINT, not DIRECTORY, size link text; valid file symlink still reports target size. Threading and fault injection enabled. No assertion changes."
     }
   ],
   "updated_at": "2026-12-25T04:02:00Z"
