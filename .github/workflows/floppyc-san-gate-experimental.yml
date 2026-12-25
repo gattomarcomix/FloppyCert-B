@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           cd floppyc-real
-          make clean
+          make clean WITH_SQLITE=0 WITH_INIH=1
           make -j2 all WITH_SQLITE=0 WITH_INIH=1 \
             CC='gcc -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all' \
             GCC_OPT='-O1 -g' 2>&1 | tee ../san-build.log
@@ -109,6 +109,64 @@ jobs:
             fi
           done
           echo SAN_SMOKE_PASS_3CASES
+      - name: Targeted B054 SAN regressions (BYTECODE, 60s per case)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd floppyc-real
+          export ASAN_OPTIONS="detect_leaks=1:halt_on_error=1:abort_on_error=1"
+          export UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1:abort_on_error=1"
+          rc_all=0
+          : > "$RUNNER_TEMP/san-targeted.log"
+          for spec in "2358 0" "2358 1" "2387 0"; do
+            set -- $spec
+            test_id="$1"; accel="$2"
+            set +e
+            python3 tools/run_suite_configured.py --babyc "$GITHUB_WORKSPACE/floppyc-real/babyc" \
+              --tests "$GITHUB_WORKSPACE/floppyc-real/tests" --mode BYTECODE --only-ids "$test_id" \
+              --timeout 60 --batch-size 1 --accel "$accel" \
+              --capture "$RUNNER_TEMP/san-capture-$test_id-$accel.jsonl" --capture-ids "$test_id" \
+              > "$RUNNER_TEMP/san-case-$test_id-$accel.log" 2>&1
+            rc=$?
+            set -e
+            cat "$RUNNER_TEMP/san-case-$test_id-$accel.log" >> "$RUNNER_TEMP/san-targeted.log"
+            echo "B054_SAN_${test_id}_ACCEL_${accel}_RC=$rc" >> "$RUNNER_TEMP/san-targeted.log"
+            [ "$rc" -eq 0 ] || rc_all=1
+          done
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])
+          runs=[]
+          for test_id,accel in (("2358","0"),("2358","1"),("2387","0")):
+              log=(root/f"san-case-{test_id}-{accel}.log").read_text(errors="replace")
+              m=re.search(r"SUMMARY PASS=(\d+) FAIL=(\d+) TIMEOUT=(\d+) TOTAL=(\d+)",log)
+              if not m: raise SystemExit("missing_targeted_SAN_summary")
+              p,f,t,total=map(int,m.groups())
+              runs.append({"test_id":test_id,"accel":accel,"pass":p,"fail":f,"timeout":t,"total":total,
+                           "status":"PASS" if p==total and f==0 and t==0 else "FAIL"})
+          cases=[]
+          for test_id,accel in (("2358","0"),("2358","1"),("2387","0")):
+              path=root/f"san-capture-{test_id}-{accel}.jsonl"
+              if path.exists():
+                  for line in path.read_text(errors="replace").splitlines():
+                      row=json.loads(line)
+                      stderr=row.get("stderr") or ""
+                      cases.append({"test":row.get("test"),"accel":row.get("accel"),
+                                    "returncode":row.get("returncode"),"timed_out":row.get("timed_out"),
+                                    "matched":row.get("matched"),
+                                    "sanitizer_diagnostic":bool(re.search(
+                                      r"AddressSanitizer|LeakSanitizer|UndefinedBehaviorSanitizer|runtime error:",stderr))})
+          (root/"san-targeted-result.json").write_text(json.dumps({
+              "schema":"fc011-b054-targeted-san/v1","source_sha":os.environ["CANDIDATE_SHA"],
+              "mode":"BYTECODE","timeout_seconds":60,"sanitizers":["ASan","UBSan"],
+              "runs":runs,"cases":cases,
+              "overall_status":"PASS" if all(x["status"]=="PASS" for x in runs) else "FAIL"
+          },indent=2)+"\n")
+          PY
+          cp "$RUNNER_TEMP/san-targeted.log" ../san-targeted.log
+          cp "$RUNNER_TEMP/san-targeted-result.json" ../san-targeted-result.json
+          test "$rc_all" -eq 0
       - name: Publish evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -117,5 +175,7 @@ jobs:
           path: |
             san-build.log
             san-smoke.log
+            san-targeted.log
+            san-targeted-result.json
           if-no-files-found: warn
           retention-days: 7
