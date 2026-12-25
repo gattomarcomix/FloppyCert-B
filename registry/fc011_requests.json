@@ -343,8 +343,13 @@
       ],
       "state": "PENDING",
       "created_at": "2026-12-25T04:40:00Z",
-      "classification": "DISPATCHED_UNCONFIRMED",
-      "dispatched_at": "2026-12-25T04:41:09Z"
+      "classification": "DISPATCH_ACCEPTED",
+      "dispatched_at": "2026-12-25T04:41:09Z",
+      "gate_dispatches": {
+        "R3": 204,
+        "SAN": 204,
+        "PERF": 204
+      }
     }
   ],
   "updated_at": "2026-12-25T04:02:00Z"
