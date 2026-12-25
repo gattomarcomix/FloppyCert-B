@@ -495,7 +495,8 @@
       ],
       "state": "PENDING",
       "created_at": "2026-12-25T07:40:00Z",
-      "notes": "Reconcile existing issue #1 request 8058154732; no repeat of valid origin receipts."
+      "notes": "Reconcile existing issue #1 request 8058154732; no repeat of valid origin receipts.",
+      "hold_reason": "owner_poll_required"
     }
   ],
   "updated_at": "2026-12-25T04:02:00Z"
