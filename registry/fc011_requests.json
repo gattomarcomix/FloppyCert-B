@@ -205,7 +205,7 @@
         ]
       },
       "notes": "Exact retry after LINE0 compile fail 51710139120; fixture nested_dir now locally created with mkdtemp and removed with rmdir. Must compile and execute native WinAPI smoke with WINAPI_TEST_FAULT_INJECTION=1 and ENABLE_WTHREADS=1; do not treat generic smoke as equivalent.",
-      "classification": "DISPATCHED_UNCONFIRMED",
+      "classification": "DISPATCH_ACCEPTED",
       "dispatched_at": "2026-12-25T02:50:21Z"
     }
   ],
