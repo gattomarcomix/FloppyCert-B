@@ -1,0 +1,44 @@
+{
+  "schema": "fc011-closure/v1",
+  "request_id": "CI-B019-FC013",
+  "service": "CERT",
+  "sha": "dba25c7be50c11b41e64f18854df56d719e674b6",
+  "requester": "PLAN-002.B",
+  "branch": "ci/group-b-platform-native",
+  "state": "CANCELLED",
+  "classification": "SUPERSEDED_STALE_SOURCE_SHA",
+  "evidence": [
+    {
+      "gate": "R3",
+      "run_id": 51522053963,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51522053963"
+    },
+    {
+      "gate": "SAN",
+      "run_id": 51530149339,
+      "status": "completed",
+      "conclusion": "success",
+      "scope": "san-reduced; 3 cases only; not FULL",
+      "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51530149339"
+    },
+    {
+      "gate": "PERF",
+      "run_id": 51530324094,
+      "status": "completed",
+      "conclusion": "success",
+      "scope": "paired PERF",
+      "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51530324094"
+    },
+    {
+      "gate": "PERF",
+      "run_id": 51530520415,
+      "status": "completed",
+      "conclusion": "success",
+      "scope": "paired PERF",
+      "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51530520415"
+    }
+  ],
+  "reason": "Exact source SHA is an ancestor, not the current branch HEAD. Request cannot be dispatched under FC011 CERT branch-head validation. SAN evidence is reduced smoke only; cancellation is not certification."
+}
