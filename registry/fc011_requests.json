@@ -31,8 +31,13 @@
       ],
       "state": "PENDING",
       "created_at": "2026-12-25T01:37:00Z",
-      "classification": "DISPATCHED_UNCONFIRMED",
-      "dispatched_at": "2026-12-25T02:29:22Z"
+      "classification": "DISPATCH_ACCEPTED",
+      "dispatched_at": "2026-12-25T02:29:22Z",
+      "gate_dispatches": {
+        "R3": 204,
+        "SAN": 204,
+        "PERF": 204
+      }
     },
     {
       "id": "LINE6-ASYNC-PTHREAD-CREATE-7ad163e8",
