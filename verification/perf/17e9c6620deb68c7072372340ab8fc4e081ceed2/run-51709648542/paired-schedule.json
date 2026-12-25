@@ -1,0 +1,827 @@
+{
+  "schema": "paired-perf-batched/v2",
+  "seed": 51709648542,
+  "warmups": 1,
+  "measured_batches": 5,
+  "batch_target_s": 1.1,
+  "batch_min_s": 1.0,
+  "max_calibration_attempts": 5,
+  "max_iterations": 1000,
+  "aa_binary_sha256": "347a52a16c5eddec2f4a1535020b41107c41e791e60729904a44a718d90fc1fe",
+  "binary_sha256": {
+    "parent": "347a52a16c5eddec2f4a1535020b41107c41e791e60729904a44a718d90fc1fe",
+    "candidate": "e20d7e7df642becf20513e5d8d3b3d0a008a59b0733176d7cc45818a7972f516"
+  },
+  "cases": {
+    "classic.collatz": {
+      "linear_no_accel": {
+        "warmup_order": [
+          "candidate",
+          "parent"
+        ],
+        "iterations_per_batch": 15,
+        "ab_measured_pair_order": [
+          "candidate_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "parent_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      },
+      "linear_accel": {
+        "warmup_order": [
+          "candidate",
+          "parent"
+        ],
+        "iterations_per_batch": 15,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      },
+      "bytecode_no_accel": {
+        "warmup_order": [
+          "candidate",
+          "parent"
+        ],
+        "iterations_per_batch": 10,
+        "ab_measured_pair_order": [
+          "candidate_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "parent_first"
+        ],
+        "aa_measured_pair_order": [
+          "candidate_first",
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      },
+      "bytecode_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 10,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      }
+    },
+    "classic.crc": {
+      "linear_no_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 117,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first"
+        ],
+        "aa_measured_pair_order": [
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first"
+        ],
+        "calibration_attempts": []
+      },
+      "linear_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 136,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      },
+      "bytecode_no_accel": {
+        "warmup_order": [
+          "candidate",
+          "parent"
+        ],
+        "iterations_per_batch": 65,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "aa_measured_pair_order": [
+          "candidate_first",
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      },
+      "bytecode_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 58,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first"
+        ],
+        "aa_measured_pair_order": [
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first"
+        ],
+        "calibration_attempts": []
+      }
+    },
+    "classic.fib_rec": {
+      "linear_no_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 42,
+        "ab_measured_pair_order": [
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first"
+        ],
+        "calibration_attempts": []
+      },
+      "linear_accel": {
+        "warmup_order": [
+          "candidate",
+          "parent"
+        ],
+        "iterations_per_batch": 477,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "candidate_first"
+        ],
+        "aa_measured_pair_order": [
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first"
+        ],
+        "calibration_attempts": []
+      },
+      "bytecode_no_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 10,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "candidate_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      },
+      "bytecode_accel": {
+        "warmup_order": [
+          "candidate",
+          "parent"
+        ],
+        "iterations_per_batch": 525,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      }
+    },
+    "classic.fib_rec_count": {
+      "linear_no_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 36,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "candidate_first"
+        ],
+        "calibration_attempts": []
+      },
+      "linear_accel": {
+        "warmup_order": [
+          "candidate",
+          "parent"
+        ],
+        "iterations_per_batch": 35,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      },
+      "bytecode_no_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 10,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "candidate_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      },
+      "bytecode_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 9,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first"
+        ],
+        "aa_measured_pair_order": [
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      }
+    },
+    "classic.isort": {
+      "linear_no_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 29,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first"
+        ],
+        "calibration_attempts": []
+      },
+      "linear_accel": {
+        "warmup_order": [
+          "candidate",
+          "parent"
+        ],
+        "iterations_per_batch": 26,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      },
+      "bytecode_no_accel": {
+        "warmup_order": [
+          "candidate",
+          "parent"
+        ],
+        "iterations_per_batch": 9,
+        "ab_measured_pair_order": [
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      },
+      "bytecode_accel": {
+        "warmup_order": [
+          "candidate",
+          "parent"
+        ],
+        "iterations_per_batch": 9,
+        "ab_measured_pair_order": [
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "candidate_first"
+        ],
+        "calibration_attempts": []
+      }
+    },
+    "classic.matmul": {
+      "linear_no_accel": {
+        "warmup_order": [
+          "candidate",
+          "parent"
+        ],
+        "iterations_per_batch": 18,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first",
+          "parent_first"
+        ],
+        "aa_measured_pair_order": [
+          "candidate_first",
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      },
+      "linear_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 18,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      },
+      "bytecode_no_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 8,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "aa_measured_pair_order": [
+          "candidate_first",
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      },
+      "bytecode_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 8,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      }
+    },
+    "classic.sieve": {
+      "linear_no_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 7,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first"
+        ],
+        "calibration_attempts": []
+      },
+      "linear_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 9,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first"
+        ],
+        "calibration_attempts": []
+      },
+      "bytecode_no_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 4,
+        "ab_measured_pair_order": [
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      },
+      "bytecode_accel": {
+        "warmup_order": [
+          "candidate",
+          "parent"
+        ],
+        "iterations_per_batch": 4,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      }
+    },
+    "classic.structs": {
+      "linear_no_accel": {
+        "warmup_order": [
+          "candidate",
+          "parent"
+        ],
+        "iterations_per_batch": 12,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      },
+      "linear_accel": {
+        "warmup_order": [
+          "candidate",
+          "parent"
+        ],
+        "iterations_per_batch": 13,
+        "ab_measured_pair_order": [
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first"
+        ],
+        "aa_measured_pair_order": [
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first"
+        ],
+        "calibration_attempts": []
+      },
+      "bytecode_no_accel": {
+        "warmup_order": [
+          "candidate",
+          "parent"
+        ],
+        "iterations_per_batch": 8,
+        "ab_measured_pair_order": [
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first"
+        ],
+        "calibration_attempts": []
+      },
+      "bytecode_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 8,
+        "ab_measured_pair_order": [
+          "candidate_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "parent_first"
+        ],
+        "aa_measured_pair_order": [
+          "candidate_first",
+          "candidate_first",
+          "parent_first",
+          "parent_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      }
+    },
+    "classic.tri": {
+      "linear_no_accel": {
+        "warmup_order": [
+          "candidate",
+          "parent"
+        ],
+        "iterations_per_batch": 24,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      },
+      "linear_accel": {
+        "warmup_order": [
+          "candidate",
+          "parent"
+        ],
+        "iterations_per_batch": 465,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      },
+      "bytecode_no_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 6,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first",
+          "parent_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "candidate_first",
+          "parent_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "calibration_attempts": []
+      },
+      "bytecode_accel": {
+        "warmup_order": [
+          "parent",
+          "candidate"
+        ],
+        "iterations_per_batch": 414,
+        "ab_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first",
+          "parent_first"
+        ],
+        "aa_measured_pair_order": [
+          "parent_first",
+          "parent_first",
+          "parent_first",
+          "candidate_first",
+          "candidate_first"
+        ],
+        "calibration_attempts": []
+      }
+    }
+  }
+}
