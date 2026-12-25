@@ -36,7 +36,7 @@ class FC011Test(unittest.TestCase):
     def test_historical_dev_test_workflow_revision_is_pinned(self):
         evidence = SRC.split("def evidence", 1)[1].split("def reconcile", 1)[0]
         self.assertIn('r["worker_workflow_sha"] = worker_workflow_sha', evidence)
-        self.assertIn('"worker_workflow_sha": worker_workflow_sha', evidence)
+        self.assertIn('worker_workflow_sha=worker_workflow_sha', evidence)
         self.assertIn("FC011_WORKFLOW_REVISION_MISMATCH", evidence)
         self.assertNotIn("unverified DEV_TEST revision", evidence)
 
