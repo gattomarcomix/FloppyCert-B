@@ -47,16 +47,18 @@
           "attempt": 1,
           "status": "completed",
           "conclusion": "success",
-          "revision": "ba42e0dd7335e61d969bf15f9273f62d12b3f81c"
+          "revision": "ba42e0dd7335e61d969bf15f9273f62d12b3f81c",
+          "worker_workflow_sha": ""
         },
         {
           "gate": "SAN",
           "run_id": 51709646624,
           "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51709646624",
           "attempt": 1,
-          "status": "in_progress",
-          "conclusion": null,
-          "revision": "ba42e0dd7335e61d969bf15f9273f62d12b3f81c"
+          "status": "completed",
+          "conclusion": "failure",
+          "revision": "ba42e0dd7335e61d969bf15f9273f62d12b3f81c",
+          "worker_workflow_sha": ""
         },
         {
           "gate": "PERF",
@@ -65,10 +67,10 @@
           "attempt": 1,
           "status": "in_progress",
           "conclusion": null,
-          "revision": "ba42e0dd7335e61d969bf15f9273f62d12b3f81c"
+          "revision": "ba42e0dd7335e61d969bf15f9273f62d12b3f81c",
+          "worker_workflow_sha": ""
         }
-      ],
-      "hold_reason": "owner_poll_required"
+      ]
     },
     {
       "id": "LINE6-ASYNC-PTHREAD-CREATE-7ad163e8",
