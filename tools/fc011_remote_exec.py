@@ -146,8 +146,16 @@ def reconcile(r):
 
 def dispatch(r):
     if r["service"] == "CERT":
-        return api("POST", root + "/issues/1/comments", os.environ["FC008_OWNER_TOKEN"],
-                   {"body": "/fc008 poll"})
+        accepted = {}
+        for gate in r["gates"]:
+            inputs = {"source_sha": r["sha"]}
+            if gate == "PERF" and r.get("parent_sha"):
+                inputs["parent_sha"] = r["parent_sha"]
+            response = api("POST", root + "/actions/workflows/" + GATES[gate] + "/dispatches",
+                           token, {"ref": "main", "inputs": inputs})
+            accepted[gate] = response.get("_status", 0)
+        complete = all(status == 204 for status in accepted.values())
+        return {"_status": 204 if complete else 202, "gate_dispatches": accepted}
     return api("POST", root + "/actions/workflows/" + DEV + "/dispatches", token,
                {"ref": "main", "inputs": {"request_id": r["id"], "source_sha": r["sha"],
                                           "test": r.get("test", "")}})
@@ -183,8 +191,6 @@ def process():
             r["hold_reason"] = "missing_dispatch_time"
         elif not r.get("branch") or r.get("repository") != SOURCE:
             r["hold_reason"] = "missing_source_manifest"
-        elif cert and not os.getenv("FC008_OWNER_TOKEN"):
-            r["hold_reason"] = "owner_token_required"
         else:
             branch = urllib.parse.quote(r["branch"], safe="")
             src = checked(api("GET", "/repos/"+SOURCE+"/branches/"+branch, os.environ["FLOPPYC_REPO_TOKEN"]))
@@ -200,10 +206,13 @@ def process():
                 if status in (400, 401, 403, 404, 422):
                     r.pop("dispatched_at")
                     r.update(classification="REJECTED", last_error=status)
-                elif cert and response.get("body") == "/fc008 poll":
-                    r["comment_id"] = response["id"]
-                elif not cert and status == 204:
+                elif status == 204:
                     r["classification"] = "DISPATCH_ACCEPTED"
+                    if cert:
+                        r["gate_dispatches"] = response.get("gate_dispatches", {})
+                elif status == 202 and cert:
+                    r["classification"] = "DISPATCH_PARTIAL"
+                    r["gate_dispatches"] = response.get("gate_dispatches", {})
                 else:
                     continue
         if before != r:
