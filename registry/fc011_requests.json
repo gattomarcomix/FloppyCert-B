@@ -46,6 +46,27 @@
       "created_at": "2026-12-25T01:40:00Z",
       "hold_reason": null,
       "notes": "Run WinAPI smoke suite including WINAPI_TEST_FAULT_INJECTION async pthread_create failure case; require exact SHA checkout and persistent receipt."
+    },
+    {
+      "id": "CI-B019-FC013",
+      "request_id": "CI-B019-FC013",
+      "requester": "PLAN-002.B",
+      "service": "CERT",
+      "state": "CANCELLED",
+      "repository": "gattomarcomix/FloppyC",
+      "branch": "ci/group-b-platform-native",
+      "sha": "dba25c7be50c11b41e64f18854df56d719e674b6",
+      "gates": [
+        "R3",
+        "SAN",
+        "PERF"
+      ],
+      "authorized_manifest": "outbox/PLAN-002-B/20261224T223500Z-PLAN002B-CI-B019-MANIFEST.json",
+      "note": "Closed by LINE-0 as SUPERSEDED_STALE_SOURCE_SHA. The authorized branch has advanced 3 commits to d02601d030de9502276e11944444e27bfe05cbda; FC011 CERT requires exact branch HEAD. Existing evidence is retained but SAN is only reduced smoke, not FULL. No PASS or promotion is inferred.",
+      "classification": "SUPERSEDED_STALE_SOURCE_SHA",
+      "cancelled_at": "2026-12-25T02:40:00Z",
+      "hold_reason": "source_head_moved_3_commits; new exact-HEAD request required for d02601d030de9502276e11944444e27bfe05cbda"
     }
-  ]
+  ],
+  "updated_at": "2026-12-25T02:40:00Z"
 }
