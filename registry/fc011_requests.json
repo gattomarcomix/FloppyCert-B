@@ -1,8 +1,36 @@
 {
   "schema_version": 1,
   "source": "https://github.com/gattomarcomix/FloppyCert/blob/main/registry/fc011_requests.json",
-  "services": ["DEV_TEST", "CERT"],
-  "states": ["PENDING", "RUNNING", "PASS", "FAIL", "INFRA_FAIL", "CANCELLED"],
+  "services": [
+    "DEV_TEST",
+    "CERT"
+  ],
+  "states": [
+    "PENDING",
+    "RUNNING",
+    "PASS",
+    "FAIL",
+    "INFRA_FAIL",
+    "CANCELLED"
+  ],
   "group": "B",
-  "requests": []
+  "requests": [
+    {
+      "id": "LINE5-B054-17e9c662",
+      "request_id": "LINE5-B054-17e9c662",
+      "requester": "LINE-5",
+      "repository": "gattomarcomix/FloppyC",
+      "branch": "line/5-posix",
+      "sha": "17e9c6620deb68c7072372340ab8fc4e081ceed2",
+      "service": "CERT",
+      "test": "B054 POSIX descriptor lease correction; validate 2358 OFF/ON and 2387 OFF <=60s, plus paired PERF 9 workloads x 4 modes <=5%",
+      "gates": [
+        "R3",
+        "SAN",
+        "PERF"
+      ],
+      "state": "PENDING",
+      "created_at": "2026-12-25T01:37:00Z"
+    }
+  ]
 }
