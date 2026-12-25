@@ -37,24 +37,7 @@ jobs:
         env:
           MARKER: ${{ secrets.FLOPPYC }}
         run: |
-          set -euo pipefail
-          test "$MARKER" = FLOPPYC
-          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$RID" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$ ]]
-          case "$TEST" in ""|smoke|build|winapi_smoke) ;; *) exit 2 ;; esac
-          jq -e --arg id "$RID" --arg sha "$SHA" --arg test "$TEST" '
-            [.requests[] | select(.id == $id)] |
-            length == 1 and (.[0] | .service == "DEV_TEST" and .sha == $sha
-            and (.test // "") == $test and .state == "PENDING" and .dispatched_at != null)
-          ' registry/fc011_requests.json >/dev/null
-          if [[ "$TEST" == "winapi_smoke" ]]; then
-            jq -e --arg id "$RID" '
-              [.requests[] | select(.id == $id)] |
-              length == 1 and (.[0].execution.executor == "HOST_NATIVE"
-              and .[0].execution.timeout_seconds == 60
-              and .[0].execution.tests == ["winapi_smoke"])
-            ' registry/fc011_requests.json >/dev/null
-          fi
+          bash tools/fc011_devtest_admission.sh
       - uses: actions/checkout@v5
         with:
           repository: gattomarcomix/FloppyC
