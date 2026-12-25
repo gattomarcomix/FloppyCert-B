@@ -272,7 +272,7 @@
         "winapi-result.json"
       ],
       "notes": "Retest the exact original LINE6 source SHA only after FC011-B CMake workflow correction. Prior receipt remains immutable FAIL/INFRA_LINK; it does not claim runtime was executed.",
-      "classification": "DISPATCHED_UNCONFIRMED",
+      "classification": "DISPATCH_ACCEPTED",
       "dispatched_at": "2026-12-25T03:54:57Z"
     }
   ],
