@@ -5,6 +5,8 @@ import re
 import unittest
 
 SRC = pathlib.Path(__file__).with_name("fc011_remote_exec.py").read_text(encoding="utf-8")
+WORKFLOW = pathlib.Path(__file__).parents[1] / ".github" / "workflows" / "fc011-devtest.yml"
+WORKFLOW_SRC = WORKFLOW.read_text(encoding="utf-8")
 
 
 class FC011Test(unittest.TestCase):
@@ -39,6 +41,25 @@ class FC011Test(unittest.TestCase):
         self.assertIn('worker_workflow_sha=worker_workflow_sha', evidence)
         self.assertIn("FC011_WORKFLOW_REVISION_MISMATCH", evidence)
         self.assertNotIn("unverified DEV_TEST revision", evidence)
+
+    def test_winapi_uses_canonical_cmake_and_fault_injection_targets(self):
+        self.assertIn("-DWINAPI_THREADS=ON", WORKFLOW_SRC)
+        self.assertIn("-DWINAPI_SHMEM=ON", WORKFLOW_SRC)
+        self.assertIn("-DBUILD_TESTING=ON", WORKFLOW_SRC)
+        self.assertIn("--target winapi", WORKFLOW_SRC)
+        self.assertIn("cmake --build", WORKFLOW_SRC)
+        self.assertIn("ctest --test-dir", WORKFLOW_SRC)
+        self.assertIn('"fault_injection": True', WORKFLOW_SRC)
+        self.assertNotIn("find . -type f -name '*.o'", WORKFLOW_SRC)
+        self.assertNotIn("winapi/tests/smoke.c", WORKFLOW_SRC)
+
+    def test_winapi_build_link_runtime_outcomes_are_separate(self):
+        for step in ("winapi_configure", "winapi_build", "winapi_link", "winapi_runtime"):
+            self.assertIn("id: " + step, WORKFLOW_SRC)
+        self.assertIn('"build_status": stages["build"]', WORKFLOW_SRC)
+        self.assertIn('"link_status": stages["link"]', WORKFLOW_SRC)
+        self.assertIn('"runtime_status": stages["runtime"]', WORKFLOW_SRC)
+        self.assertIn("winapi-result.json", WORKFLOW_SRC)
 
     def test_no_silent_dispatch_without_sha(self):
         process = SRC.split("def process", 1)[1]
