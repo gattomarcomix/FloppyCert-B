@@ -142,7 +142,7 @@
       "sha": "7ad163e841cca19d00d17ded34a9d1f9ca7c4d30",
       "service": "DEV_TEST",
       "test": "winapi_smoke",
-      "state": "PENDING",
+      "state": "FAIL",
       "created_at": "2026-12-25T03:45:00Z",
       "retry_of": "LINE6-ASYNC-PTHREAD-CREATE-7ad163e8",
       "execution": {
@@ -155,8 +155,20 @@
         "compile_macro": "WINAPI_TEST_FAULT_INJECTION=1"
       },
       "reason": "The prior generic FC011_OK smoke did not execute winapi/tests/smoke.c; this request runs the actual native WinAPI suite including async pthread_create fault injection.",
-      "classification": "DISPATCH_ACCEPTED",
-      "dispatched_at": "2026-12-25T02:33:06Z"
+      "classification": "RECEIPT_VERIFIED",
+      "dispatched_at": "2026-12-25T02:33:06Z",
+      "run_id": 51710139120,
+      "evidence": [
+        {
+          "gate": "DEV_TEST",
+          "run_id": 51710139120,
+          "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51710139120",
+          "attempt": 1,
+          "status": "completed",
+          "conclusion": "failure",
+          "revision": "6969708593e56bcdbcec74298adba6d4d5e889a2"
+        }
+      ]
     }
   ],
   "updated_at": "2026-12-25T03:45:00Z"
