@@ -1,0 +1,21 @@
+{
+  "service": "DEV_TEST",
+  "sha": "7ad163e841cca19d00d17ded34a9d1f9ca7c4d30",
+  "requester": "LINE-6",
+  "run_id": 51703622309,
+  "evidence": [
+    {
+      "gate": "DEV_TEST",
+      "run_id": 51703622309,
+      "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51703622309",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "revision": "430657bba07f8c9103c878de71f09d233e56b07e"
+    }
+  ],
+  "request_id": "LINE6-ASYNC-PTHREAD-CREATE-7ad163e8",
+  "state": "PASS",
+  "test": "smoke",
+  "branch": "line/6-winapi"
+}
