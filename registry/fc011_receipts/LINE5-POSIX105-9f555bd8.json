@@ -1,0 +1,42 @@
+{
+  "service": "CERT",
+  "sha": "9f555bd835d227b37563c02623272d5b3a1bd085",
+  "requester": "LINE-5",
+  "run_id": 51726178322,
+  "evidence": [
+    {
+      "gate": "R3",
+      "run_id": 51726178322,
+      "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51726178322",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "revision": "bb6d0252504fcb67f723efc6e545a82e59ab3147",
+      "worker_workflow_sha": ""
+    },
+    {
+      "gate": "SAN",
+      "run_id": 51726180447,
+      "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51726180447",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "revision": "bb6d0252504fcb67f723efc6e545a82e59ab3147",
+      "worker_workflow_sha": ""
+    },
+    {
+      "gate": "PERF",
+      "run_id": 51726182620,
+      "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51726182620",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "revision": "bb6d0252504fcb67f723efc6e545a82e59ab3147",
+      "worker_workflow_sha": ""
+    }
+  ],
+  "request_id": "LINE5-POSIX105-9f555bd8",
+  "state": "FAIL",
+  "test": "POSIX-105 dup3 atomic metadata publication",
+  "branch": "line/5-posix"
+}
