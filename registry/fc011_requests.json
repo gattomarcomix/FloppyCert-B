@@ -300,7 +300,6 @@
       "test": "winapi_smoke",
       "state": "PENDING",
       "created_at": "2026-12-25T04:30:00Z",
-      "hold_reason": null,
       "execution": {
         "executor": "HOST_NATIVE",
         "timeout_seconds": 60,
@@ -310,7 +309,9 @@
         "build_system": "CMake",
         "test_runner": "CTest"
       },
-      "notes": "Verify dangling symlink FILETIME uses pre-stat lstat snapshot and preserves atime/mtime. CMake configure/build target winapi_smoke with WINAPI_THREADS=ON, BUILD_TESTING=ON, WINAPI_TEST_FAULT_INJECTION=1; execute ctest --output-on-failure. Preserve valid file symlink target size and directory symlink reparse metadata. Exact SHA required."
+      "notes": "Verify dangling symlink FILETIME uses pre-stat lstat snapshot and preserves atime/mtime. CMake configure/build target winapi_smoke with WINAPI_THREADS=ON, BUILD_TESTING=ON, WINAPI_TEST_FAULT_INJECTION=1; execute ctest --output-on-failure. Preserve valid file symlink target size and directory symlink reparse metadata. Exact SHA required.",
+      "classification": "DISPATCHED_UNCONFIRMED",
+      "dispatched_at": "2026-12-25T04:20:00Z"
     }
   ],
   "updated_at": "2026-12-25T04:02:00Z"
