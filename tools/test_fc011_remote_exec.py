@@ -9,7 +9,7 @@ SRC = pathlib.Path(__file__).with_name("fc011_remote_exec.py").read_text(encodin
 
 class FC011Test(unittest.TestCase):
     def test_authorized_dev_test_allowed(self):
-        self.assertIn("DEV_TEST_SELECTORS", SRC)
+        self.assertIn('"winapi_smoke"', SRC)
         self.assertIn("unsupported_test", SRC)
 
     def test_missing_sha_is_a_hold(self):
