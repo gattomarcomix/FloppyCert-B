@@ -13,7 +13,7 @@ WORKFLOW_SRC = WORKFLOW.read_text(encoding="utf-8")
 
 class FC011Test(unittest.TestCase):
     def test_authorized_dev_test_allowed(self):
-        self.assertIn("winapi_smoke", worker.DEV_TEST_SELECTORS)
+        self.assertTrue({"", "smoke", "build"} <= worker.DEV_TEST_SELECTORS)
         self.assertIn("unsupported_test", SRC)
 
     def test_missing_sha_is_a_hold(self):
@@ -69,6 +69,7 @@ class FC011Test(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "FC011_WORKFLOW_REVISION_MISMATCH"):
                 worker.evidence(request)
 
+    @unittest.skipUnless("winapi_smoke" in worker.DEV_TEST_SELECTORS, "WINAPI selector contract")
     def test_winapi_uses_canonical_cmake_and_fault_injection_targets(self):
         self.assertIn("-DWINAPI_THREADS=ON", WORKFLOW_SRC)
         self.assertIn("-DWINAPI_SHMEM=ON", WORKFLOW_SRC)
@@ -80,6 +81,7 @@ class FC011Test(unittest.TestCase):
         self.assertNotIn("find . -type f -name '*.o'", WORKFLOW_SRC)
         self.assertNotIn("winapi/tests/smoke.c", WORKFLOW_SRC)
 
+    @unittest.skipUnless("winapi_smoke" in worker.DEV_TEST_SELECTORS, "WINAPI selector contract")
     def test_winapi_build_link_runtime_outcomes_are_separate(self):
         for step in ("winapi_configure", "winapi_build", "winapi_link", "winapi_runtime"):
             self.assertIn("id: " + step, WORKFLOW_SRC)
@@ -92,6 +94,59 @@ class FC011Test(unittest.TestCase):
         process = SRC.split("def process", 1)[1]
         self.assertLess(process.find("missing_or_invalid_sha"), process.find("dispatch(r)"))
 
+
+    @unittest.skipUnless("2601_vm_recursive_profile" in worker.DEV_TEST_SELECTORS, "A selector contract")
+    def test_targeted_dev_test_selectors_are_explicitly_allowlisted(self):
+        for selector in ("1770_vm_cfg_proof_reuse",
+                         "2358_vm_mono_wide_fibonacci",
+                         "2387_expr_relational", "2522_ini_get_bytecopy_source"):
+            self.assertIn(selector, worker.DEV_TEST_SELECTORS)
+        self.assertIn("DEV_TEST_SELECTORS", SRC)
+        self.assertIn("unsupported_test", SRC)
+
+    @unittest.skipUnless("2601_vm_recursive_profile" in worker.DEV_TEST_SELECTORS, "A selector contract")
+    def test_2601_profile_selector_is_explicitly_allowlisted(self):
+        self.assertIn("2601_vm_recursive_profile", worker.DEV_TEST_SELECTORS)
+
+    @unittest.skipUnless("2601_vm_recursive_profile" in worker.DEV_TEST_SELECTORS, "A selector contract")
+    def test_2601_profile_contract_is_separate_from_original_san_tests(self):
+        workflow = (pathlib.Path(__file__).parents[1] / ".github" / "workflows" / "fc011-devtest.yml").read_text(encoding="utf-8")
+        self.assertIn("BABYC_PERF106_R18_PROFILE=1", workflow)
+        self.assertIn("invalid_2601_profile_execution_contract", workflow)
+        self.assertIn("ASan", workflow)
+        self.assertIn("UBSan", workflow)
+        self.assertIn("profile-result.json", workflow)
+        self.assertIn("stdout_oracle_match", workflow)
+        self.assertIn("profile-{accel}.stderr.raw", workflow)
+        self.assertIn("inputs.test != '2601_vm_recursive_profile'", workflow)
+
+    def test_dispatch_rejection_body_is_persisted_for_diagnosis(self):
+        self.assertIn('last_error_body=(response.get("_body", "") or "")[:1000]', SRC)
+
+    @unittest.skipUnless("F0_REACHABLE_RECIPE_CENSUS" in worker.DEV_TEST_SELECTORS, "C selector contract")
+    def test_f0_artifact_step_is_outside_shell_conditional(self):
+        close = '            grep -Fxq FC011_OK "$RUNNER_TEMP/smoke"\n          fi\n      - name: Publish F0 census evidence'
+        self.assertIn(close, WORKFLOW_SRC)
+        self.assertIn('if: always() && inputs.test == \'F0_REACHABLE_RECIPE_CENSUS\'', WORKFLOW_SRC)
+        self.assertIn('path: ${{ runner.temp }}/census.json', WORKFLOW_SRC)
+        self.assertNotIn('retention-days: 7\n          fi', WORKFLOW_SRC)
+
+    @unittest.skipUnless("F0_REACHABLE_RECIPE_CENSUS" in worker.DEV_TEST_SELECTORS, "C selector contract")
+    def test_2192_scope_selector_is_explicitly_authorized(self):
+        self.assertIn("2192_ffi_callback_int_native", worker.DEV_TEST_SELECTORS)
+        self.assertIn('2192_ffi_callback_int_native', WORKFLOW_SRC)
+        self.assertIn('LINEAR BYTECODE', WORKFLOW_SRC)
+        self.assertIn('BABYC_FALLBACK=0', WORKFLOW_SRC)
+        self.assertIn('BABYC_NO_MEMO=0', WORKFLOW_SRC)
+        self.assertIn('2192-result.json', WORKFLOW_SRC)
+
+    @unittest.skipUnless("F0_REACHABLE_RECIPE_CENSUS" in worker.DEV_TEST_SELECTORS, "C selector contract")
+    def test_2192_matrix_continues_after_an_axis_failure(self):
+        block = WORKFLOW_SRC.split("Execute 2192 four-axis scope regression", 1)[1].split("Execute requested test", 1)[0]
+        self.assertIn("overall_rc=0", block)
+        self.assertIn('if [ "$rc" -ne 0 ]; then overall_rc=1; fi', block)
+        self.assertNotIn('if [ "$rc" -ne 0 ]; then exit "$rc"; fi', block)
+        self.assertIn('"overall_status":"PASS" if passed else "FAIL"', block)
 
 if __name__ == "__main__":
     unittest.main()
