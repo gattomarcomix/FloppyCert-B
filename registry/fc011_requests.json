@@ -153,7 +153,9 @@
         "sanitizers": [],
         "compile_macro": "WINAPI_TEST_FAULT_INJECTION=1"
       },
-      "reason": "The prior generic FC011_OK smoke did not execute winapi/tests/smoke.c; this request runs the actual native WinAPI suite including async pthread_create fault injection."
+      "reason": "The prior generic FC011_OK smoke did not execute winapi/tests/smoke.c; this request runs the actual native WinAPI suite including async pthread_create fault injection.",
+      "classification": "DISPATCHED_UNCONFIRMED",
+      "dispatched_at": "2026-12-25T02:33:06Z"
     }
   ],
   "updated_at": "2026-12-25T03:45:00Z"
