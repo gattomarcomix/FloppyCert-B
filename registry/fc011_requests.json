@@ -45,7 +45,7 @@
       "state": "PENDING",
       "created_at": "2026-12-25T01:40:00Z",
       "notes": "Run WinAPI smoke suite including WINAPI_TEST_FAULT_INJECTION async pthread_create failure case; require exact SHA checkout and persistent receipt.",
-      "classification": "DISPATCHED_UNCONFIRMED",
+      "classification": "DISPATCH_ACCEPTED",
       "dispatched_at": "2026-12-25T01:42:00Z"
     },
     {
