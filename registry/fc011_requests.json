@@ -44,8 +44,9 @@
       "test": "smoke",
       "state": "PENDING",
       "created_at": "2026-12-25T01:40:00Z",
-      "hold_reason": null,
-      "notes": "Run WinAPI smoke suite including WINAPI_TEST_FAULT_INJECTION async pthread_create failure case; require exact SHA checkout and persistent receipt."
+      "notes": "Run WinAPI smoke suite including WINAPI_TEST_FAULT_INJECTION async pthread_create failure case; require exact SHA checkout and persistent receipt.",
+      "classification": "DISPATCHED_UNCONFIRMED",
+      "dispatched_at": "2026-12-25T01:42:00Z"
     },
     {
       "id": "CI-B019-FC013",
