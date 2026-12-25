@@ -230,7 +230,49 @@
           "worker_workflow_sha": "3703cc7fe8f455b6e2c1e9dc3a6402659f54f26a"
         }
       ]
+    },
+    {
+      "id": "LINE6-WINAPI-SMOKE-7c4d272f-CMAKE-R1",
+      "request_id": "LINE6-WINAPI-SMOKE-7c4d272f-CMAKE-R1",
+      "requester": "LINE-0",
+      "repository": "gattomarcomix/FloppyC",
+      "branch": "line/6-winapi",
+      "sha": "7c4d272fa5cbb8f14b57e84fcccbaa8440c1e4b9",
+      "service": "DEV_TEST",
+      "test": "winapi_smoke",
+      "state": "PENDING",
+      "created_at": "2026-12-25T04:02:00Z",
+      "execution": {
+        "executor": "HOST_NATIVE",
+        "timeout_seconds": 60,
+        "tests": [
+          "winapi_smoke"
+        ],
+        "cmake": {
+          "source": "winapi",
+          "build_type": "Release",
+          "options": [
+            "WINAPI_THREADS=ON",
+            "WINAPI_SHMEM=ON",
+            "BUILD_TESTING=ON"
+          ],
+          "targets": [
+            "winapi",
+            "winapi_smoke"
+          ],
+          "fault_injection": true
+        },
+        "expected": "Separate CMake configure, winapi library build, native test target compile/link and CTest runtime results; no manual object enumeration or direct GCC link."
+      },
+      "artifacts": [
+        "winapi-configure.log",
+        "winapi-build.log",
+        "winapi-link.log",
+        "winapi-runtime.log",
+        "winapi-result.json"
+      ],
+      "notes": "Retest the exact original LINE6 source SHA only after FC011-B CMake workflow correction. Prior receipt remains immutable FAIL/INFRA_LINK; it does not claim runtime was executed."
     }
   ],
-  "updated_at": "2026-12-25T03:52:00Z"
+  "updated_at": "2026-12-25T04:02:00Z"
 }
