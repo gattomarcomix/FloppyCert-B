@@ -4004,6 +4004,36 @@
       "conclusion": null,
       "created_at": "2026-12-25T21:45:53Z",
       "body": "BUILD_FAIL\nowner: gattomarcomix/FloppyCert-B\nsha: 8a40683497ce4d44a2954c1cbdaefc8daeeb4bae\napplicability: RECEIVED\naffected_lines: line/5-posix\nreason: code-following applicability check\npromotion: BLOCKED\nFCP \u2014 blocks follow the code, not the hierarchy."
+    },
+    "8077261974": {
+      "type": "WORKFLOW_FAIL",
+      "gate": "BUILD",
+      "branch": "ci/group-b-platform-native",
+      "sha": "0f26095bc00c7aa8176807be7eb8d8161b3e0323",
+      "run_id": "51852586114",
+      "conclusion": "failure",
+      "created_at": "2026-12-25T21:51:19Z",
+      "body": "WORKFLOW_FAIL\ngate: BUILD\nbranch: ci/group-b-platform-native\nsha: 0f26095bc00c7aa8176807be7eb8d8161b3e0323\nrun_id: 51852586114\nrun_attempt: 1\nconclusion: failure\nsteps_available: 13\nlogs_available: False\napi_error: none\nsource_failure: WORKFLOW_FAIL\npromotion: BLOCKED\naction_owner: gattomarcomix/FloppyCert-B\nBINDING: certification request ended without a clean success. Investigate before further p"
+    },
+    "8077270842": {
+      "type": "BUILD_FAIL",
+      "gate": null,
+      "branch": null,
+      "sha": "8a40683497ce4d44a2954c1cbdaefc8daeeb4bae",
+      "run_id": null,
+      "conclusion": null,
+      "created_at": "2026-12-25T21:51:48Z",
+      "body": "BUILD_FAIL\nowner: gattomarcomix/FloppyCert-B\nsha: 8a40683497ce4d44a2954c1cbdaefc8daeeb4bae\napplicability: RECEIVED\naffected_lines: line/5-posix\nreason: code-following applicability check\npromotion: BLOCKED\nFCP \u2014 blocks follow the code, not the hierarchy."
+    },
+    "8077297166": {
+      "type": "BUILD_FAIL",
+      "gate": null,
+      "branch": null,
+      "sha": "b430fad419ca56ea4334e0fa72791520924793c9",
+      "run_id": null,
+      "conclusion": null,
+      "created_at": "2026-12-25T21:53:14Z",
+      "body": "BUILD_FAIL\nowner: gattomarcomix/FloppyCert-B\nsha: b430fad419ca56ea4334e0fa72791520924793c9\napplicability: RECEIVED\naffected_lines: line/3-runtime\nreason: code-following applicability check\npromotion: BLOCKED\nFCP \u2014 blocks follow the code, not the hierarchy."
     }
   },
   "consumed_ids": [
@@ -4599,7 +4629,10 @@
     "8076917107",
     "8077046428",
     "8077093090",
-    "8077161169"
+    "8077161169",
+    "8077261974",
+    "8077270842",
+    "8077297166"
   ],
-  "updated_at": "2026-12-25T21:46:06Z"
+  "updated_at": "2026-12-25T21:53:15Z"
 }
