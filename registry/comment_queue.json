@@ -1392,6 +1392,30 @@
       "conclusion": null,
       "created_at": "2026-12-25T05:13:19Z",
       "body": "PERF_FAIL\nbranch: line/5-posix\nsha: 9f555bd835d227b37563c02623272d5b3a1bd085\nrun_id: 51726182620\nreason: PERF gate failed\nBINDING: the LINE must work on this failure before any other objective.\nFCP \u2014 gate failure is blocking."
+    },
+    "8056813325": {
+      "type": "FC008",
+      "created_at": "2026-12-25T05:12:25Z"
+    },
+    "8058171333": {
+      "type": "SAN_FAIL",
+      "gate": null,
+      "branch": "line/5-posix",
+      "sha": "9f555bd835d227b37563c02623272d5b3a1bd085",
+      "run_id": "51726180447",
+      "conclusion": null,
+      "created_at": "2026-12-25T06:16:44Z",
+      "body": "SAN_FAIL\nbranch: line/5-posix\nsha: 9f555bd835d227b37563c02623272d5b3a1bd085\nrun_id: 51726180447\nreason: SAN gate failed\nBINDING: the LINE must work on this failure before any other objective.\nFCP \u2014 gate failure is blocking."
+    },
+    "8058171752": {
+      "type": "PERF_FAIL",
+      "gate": null,
+      "branch": "line/5-posix",
+      "sha": "9f555bd835d227b37563c02623272d5b3a1bd085",
+      "run_id": "51726182620",
+      "conclusion": null,
+      "created_at": "2026-12-25T06:16:45Z",
+      "body": "PERF_FAIL\nbranch: line/5-posix\nsha: 9f555bd835d227b37563c02623272d5b3a1bd085\nrun_id: 51726182620\nreason: PERF gate failed\nBINDING: the LINE must work on this failure before any other objective.\nFCP \u2014 gate failure is blocking."
     }
   },
   "consumed_ids": [
@@ -1717,8 +1741,11 @@
     "8056144291",
     "8056369646",
     "8056385588",
+    "8056813325",
     "8056831491",
-    "8056832132"
+    "8056832132",
+    "8058171333",
+    "8058171752"
   ],
-  "updated_at": "2026-12-25T05:13:23Z"
+  "updated_at": "2026-12-25T06:16:46Z"
 }
