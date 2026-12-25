@@ -298,7 +298,7 @@
       "sha": "cb55854b8d7ecbc608964db2bfcd3e592d5892db",
       "service": "DEV_TEST",
       "test": "winapi_smoke",
-      "state": "PENDING",
+      "state": "FAIL",
       "created_at": "2026-12-25T04:30:00Z",
       "execution": {
         "executor": "HOST_NATIVE",
@@ -310,8 +310,22 @@
         "test_runner": "CTest"
       },
       "notes": "Verify dangling symlink FILETIME uses pre-stat lstat snapshot and preserves atime/mtime. CMake configure/build target winapi_smoke with WINAPI_THREADS=ON, BUILD_TESTING=ON, WINAPI_TEST_FAULT_INJECTION=1; execute ctest --output-on-failure. Preserve valid file symlink target size and directory symlink reparse metadata. Exact SHA required.",
-      "classification": "DISPATCH_ACCEPTED",
-      "dispatched_at": "2026-12-25T04:20:00Z"
+      "classification": "RECEIPT_VERIFIED",
+      "dispatched_at": "2026-12-25T04:20:00Z",
+      "worker_workflow_sha": "af41ef646a3ce01e05682e414e093b54756bdf55",
+      "run_id": 51723549154,
+      "evidence": [
+        {
+          "gate": "DEV_TEST",
+          "run_id": 51723549154,
+          "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51723549154",
+          "attempt": 1,
+          "status": "completed",
+          "conclusion": "failure",
+          "revision": "4328048406a613d99f06a67daf1bd2adddf28a8a",
+          "worker_workflow_sha": "af41ef646a3ce01e05682e414e093b54756bdf55"
+        }
+      ]
     }
   ],
   "updated_at": "2026-12-25T04:02:00Z"
