@@ -1416,6 +1416,10 @@
       "conclusion": null,
       "created_at": "2026-12-25T06:16:45Z",
       "body": "PERF_FAIL\nbranch: line/5-posix\nsha: 9f555bd835d227b37563c02623272d5b3a1bd085\nrun_id: 51726182620\nreason: PERF gate failed\nBINDING: the LINE must work on this failure before any other objective.\nFCP \u2014 gate failure is blocking."
+    },
+    "8058155059": {
+      "type": "FC008",
+      "created_at": "2026-12-25T06:15:59Z"
     }
   },
   "consumed_ids": [
@@ -1744,8 +1748,9 @@
     "8056813325",
     "8056831491",
     "8056832132",
+    "8058155059",
     "8058171333",
     "8058171752"
   ],
-  "updated_at": "2026-12-25T06:16:49Z"
+  "updated_at": "2026-12-25T06:19:09Z"
 }
