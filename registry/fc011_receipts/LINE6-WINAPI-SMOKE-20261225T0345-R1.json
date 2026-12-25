@@ -1,0 +1,21 @@
+{
+  "service": "DEV_TEST",
+  "sha": "7ad163e841cca19d00d17ded34a9d1f9ca7c4d30",
+  "requester": "LINE-0",
+  "run_id": 51710139120,
+  "evidence": [
+    {
+      "gate": "DEV_TEST",
+      "run_id": 51710139120,
+      "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51710139120",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "revision": "6969708593e56bcdbcec74298adba6d4d5e889a2"
+    }
+  ],
+  "request_id": "LINE6-WINAPI-SMOKE-20261225T0345-R1",
+  "state": "FAIL",
+  "test": "winapi_smoke",
+  "branch": "line/6-winapi"
+}
