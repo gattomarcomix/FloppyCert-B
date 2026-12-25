@@ -310,7 +310,7 @@
         "test_runner": "CTest"
       },
       "notes": "Verify dangling symlink FILETIME uses pre-stat lstat snapshot and preserves atime/mtime. CMake configure/build target winapi_smoke with WINAPI_THREADS=ON, BUILD_TESTING=ON, WINAPI_TEST_FAULT_INJECTION=1; execute ctest --output-on-failure. Preserve valid file symlink target size and directory symlink reparse metadata. Exact SHA required.",
-      "classification": "DISPATCHED_UNCONFIRMED",
+      "classification": "DISPATCH_ACCEPTED",
       "dispatched_at": "2026-12-25T04:20:00Z"
     }
   ],
