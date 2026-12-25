@@ -32,6 +32,20 @@
       "state": "PENDING",
       "created_at": "2026-12-25T01:37:00Z",
       "hold_reason": "owner_token_required"
+    },
+    {
+      "id": "LINE6-ASYNC-PTHREAD-CREATE-7ad163e8",
+      "request_id": "LINE6-ASYNC-PTHREAD-CREATE-7ad163e8",
+      "requester": "LINE-6",
+      "repository": "gattomarcomix/FloppyC",
+      "branch": "line/6-winapi",
+      "sha": "7ad163e841cca19d00d17ded34a9d1f9ca7c4d30",
+      "service": "DEV_TEST",
+      "test": "smoke",
+      "state": "PENDING",
+      "created_at": "2026-12-25T01:40:00Z",
+      "hold_reason": null,
+      "notes": "Run WinAPI smoke suite including WINAPI_TEST_FAULT_INJECTION async pthread_create failure case; require exact SHA checkout and persistent receipt."
     }
   ]
 }
