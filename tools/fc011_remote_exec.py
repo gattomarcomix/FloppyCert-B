@@ -186,13 +186,13 @@ def process():
                        or len(r["gates"]) != 3 or sum(x.get("sha") == sha and x["service"] == "CERT"
                                                        for x in queue) != 1):
             r["hold_reason"] = "missing_gates_or_ambiguous_cert"
-        elif cert and os.getenv("FC008_OWNER_APPROVED") != "true":
-            r["hold_reason"] = "owner_poll_required"
         elif not cert and (r["service"] != "DEV_TEST" or r.get("test", "") not in ("", "smoke", "build", "winapi_smoke")):
             r["hold_reason"] = "unsupported_test"
         elif r.get("dispatched_at"):
             r.pop("hold_reason", None)
             reconcile(r)
+        elif cert and os.getenv("FC008_OWNER_APPROVED") != "true":
+            r["hold_reason"] = "owner_poll_required"
         elif r.get("run_id") or r["state"] in ("RUNNING", "DISPATCHED_UNCONFIRMED"):
             r["hold_reason"] = "missing_dispatch_time"
         elif not r.get("branch") or r.get("repository") != SOURCE:
