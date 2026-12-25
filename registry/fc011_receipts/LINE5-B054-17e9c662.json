@@ -1,0 +1,42 @@
+{
+  "service": "CERT",
+  "sha": "17e9c6620deb68c7072372340ab8fc4e081ceed2",
+  "requester": "LINE-5",
+  "run_id": 51709644609,
+  "evidence": [
+    {
+      "gate": "R3",
+      "run_id": 51709644609,
+      "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51709644609",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "revision": "ba42e0dd7335e61d969bf15f9273f62d12b3f81c",
+      "worker_workflow_sha": ""
+    },
+    {
+      "gate": "SAN",
+      "run_id": 51709646624,
+      "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51709646624",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "revision": "ba42e0dd7335e61d969bf15f9273f62d12b3f81c",
+      "worker_workflow_sha": ""
+    },
+    {
+      "gate": "PERF",
+      "run_id": 51709648542,
+      "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51709648542",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "revision": "ba42e0dd7335e61d969bf15f9273f62d12b3f81c",
+      "worker_workflow_sha": ""
+    }
+  ],
+  "request_id": "LINE5-B054-17e9c662",
+  "state": "FAIL",
+  "test": "B054 POSIX descriptor lease correction; validate 2358 OFF/ON and 2387 OFF <=60s, plus paired PERF 9 workloads x 4 modes <=5%",
+  "branch": "line/5-posix"
+}
