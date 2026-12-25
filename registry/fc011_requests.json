@@ -197,7 +197,6 @@
       "test": "winapi_smoke",
       "state": "PENDING",
       "created_at": "2026-12-25T02:50:00Z",
-      "hold_reason": null,
       "execution": {
         "executor": "HOST_NATIVE",
         "timeout_seconds": 60,
@@ -205,7 +204,9 @@
           "winapi_smoke"
         ]
       },
-      "notes": "Exact retry after LINE0 compile fail 51710139120; fixture nested_dir now locally created with mkdtemp and removed with rmdir. Must compile and execute native WinAPI smoke with WINAPI_TEST_FAULT_INJECTION=1 and ENABLE_WTHREADS=1; do not treat generic smoke as equivalent."
+      "notes": "Exact retry after LINE0 compile fail 51710139120; fixture nested_dir now locally created with mkdtemp and removed with rmdir. Must compile and execute native WinAPI smoke with WINAPI_TEST_FAULT_INJECTION=1 and ENABLE_WTHREADS=1; do not treat generic smoke as equivalent.",
+      "classification": "DISPATCHED_UNCONFIRMED",
+      "dispatched_at": "2026-12-25T02:50:21Z"
     }
   ],
   "updated_at": "2026-12-25T04:15:00Z"
