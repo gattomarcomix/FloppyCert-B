@@ -131,7 +131,30 @@
       "cancelled_at": "2026-12-25T02:51:00Z",
       "hold_reason": "source_head_moved_to_d02601d030de9502276e11944444e27bfe05cbda; FC011 DEV_TEST worker does not accept classic.isort selector",
       "note": "Closed without dispatch or certification. Prior PERF failure run 51533075401 remains historical; targeted A/A + paired A/B diagnostic is not rerun and must be resubmitted against exact current HEAD with an admitted runner."
+    },
+    {
+      "id": "LINE6-WINAPI-SMOKE-20261225T0345-R1",
+      "request_id": "LINE6-WINAPI-SMOKE-20261225T0345-R1",
+      "requester": "LINE-0",
+      "repository": "gattomarcomix/FloppyC",
+      "branch": "line/6-winapi",
+      "sha": "7ad163e841cca19d00d17ded34a9d1f9ca7c4d30",
+      "service": "DEV_TEST",
+      "test": "winapi_smoke",
+      "state": "PENDING",
+      "created_at": "2026-12-25T03:45:00Z",
+      "retry_of": "LINE6-ASYNC-PTHREAD-CREATE-7ad163e8",
+      "execution": {
+        "executor": "HOST_NATIVE",
+        "timeout_seconds": 60,
+        "tests": [
+          "winapi_smoke"
+        ],
+        "sanitizers": [],
+        "compile_macro": "WINAPI_TEST_FAULT_INJECTION=1"
+      },
+      "reason": "The prior generic FC011_OK smoke did not execute winapi/tests/smoke.c; this request runs the actual native WinAPI suite including async pthread_create fault injection."
     }
   ],
-  "updated_at": "2026-12-25T02:51:00Z"
+  "updated_at": "2026-12-25T03:45:00Z"
 }
