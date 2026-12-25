@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "parent_sha": "d02601d030de9502276e11944444e27bfe05cbda",
+  "candidate_sha": "59a86d58309396025fb5d83face3ab5372ecd842",
+  "parent_of_candidate": "d02601d030de9502276e11944444e27bfe05cbda",
+  "parent_results_sha256": "a3a88b0d8f634645e8f3c3ea3d2662b373e5d88e3e33e811e5a11a09ef2221ad",
+  "candidate_results_sha256": "164b440a269a506dbaa50cc293ae9478af2448b1a7424a9dd7f78ff3329d7f47",
+  "parent_binary_sha256": "4d95196f98c07ac8a0df557699fd422a9b7cb07731cca835e39262ac2d609749",
+  "candidate_binary_sha256": "bf0a87550400de022d3e1268c6eef43f511ee6dc6e3ba2971b9d184ef1f0270f",
+  "aa_binary_sha256": "4d95196f98c07ac8a0df557699fd422a9b7cb07731cca835e39262ac2d609749",
+  "executions": {
+    "parent": {
+      "runner_id": "github-51712014473-GitHub Actions 1000012902",
+      "runner_os": "Linux / Ubuntu 26.04.1 LTS",
+      "compiler": "gcc",
+      "compiler_version": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "build_flags": "WITH_SQLITE=0 WITH_INIH=1 GCC_OPT=-O2 BABYC_ENABLE_TOKEN=0 BABYC_ENABLE_TREE=0",
+      "runs": 5,
+      "warmups": 1,
+      "timeout_seconds": 120,
+      "manifest_sha256": "cae95572f2fb641145a08e9157867e66fbde3ee371b327d1f346d50cfeabbd22",
+      "runner_sha": "95511ef454ddd66bc80fd67988da9b79627a43e6",
+      "no_memo": true,
+      "fallback_disabled": true,
+      "tree_enabled": false
+    },
+    "candidate": {
+      "runner_id": "github-51712014473-GitHub Actions 1000012902",
+      "runner_os": "Linux / Ubuntu 26.04.1 LTS",
+      "compiler": "gcc",
+      "compiler_version": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "build_flags": "WITH_SQLITE=0 WITH_INIH=1 GCC_OPT=-O2 BABYC_ENABLE_TOKEN=0 BABYC_ENABLE_TREE=0",
+      "runs": 5,
+      "warmups": 1,
+      "timeout_seconds": 120,
+      "manifest_sha256": "cae95572f2fb641145a08e9157867e66fbde3ee371b327d1f346d50cfeabbd22",
+      "runner_sha": "95511ef454ddd66bc80fd67988da9b79627a43e6",
+      "no_memo": true,
+      "fallback_disabled": true,
+      "tree_enabled": false
+    }
+  }
+}
