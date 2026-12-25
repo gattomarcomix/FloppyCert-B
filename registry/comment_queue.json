@@ -1354,6 +1354,20 @@
     "8056123436": {
       "type": "FC008",
       "created_at": "2026-12-25T04:39:07Z"
+    },
+    "8056144291": {
+      "type": "FC008",
+      "created_at": "2026-12-25T04:40:10Z"
+    },
+    "8056385588": {
+      "type": "SAN_FAIL",
+      "gate": null,
+      "branch": "line/5-posix",
+      "sha": "9f555bd835d227b37563c02623272d5b3a1bd085",
+      "run_id": "51726180447",
+      "conclusion": null,
+      "created_at": "2026-12-25T04:51:54Z",
+      "body": "SAN_FAIL\nbranch: line/5-posix\nsha: 9f555bd835d227b37563c02623272d5b3a1bd085\nrun_id: 51726180447\nreason: SAN gate failed\nBINDING: the LINE must work on this failure before any other objective.\nFCP \u2014 gate failure is blocking."
     }
   },
   "consumed_ids": [
@@ -1675,7 +1689,9 @@
     "8055715311",
     "8055730981",
     "8056123436",
-    "8056137709"
+    "8056137709",
+    "8056144291",
+    "8056385588"
   ],
-  "updated_at": "2026-12-25T04:41:03Z"
+  "updated_at": "2026-12-25T04:51:56Z"
 }
