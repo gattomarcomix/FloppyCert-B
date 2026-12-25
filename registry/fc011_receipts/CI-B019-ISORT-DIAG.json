@@ -1,0 +1,21 @@
+{
+  "schema": "fc011-closure/v1",
+  "request_id": "CI-B019-ISORT-DIAG",
+  "service": "DEV_TEST",
+  "sha": "dba25c7be50c11b41e64f18854df56d719e674b6",
+  "requester": "PLAN-002.B",
+  "branch": "ci/group-b-platform-native",
+  "state": "CANCELLED",
+  "classification": "SUPERSEDED_STALE_SOURCE_SHA_UNSUPPORTED_TEST",
+  "evidence": [
+    {
+      "gate": "PERF_DIAGNOSTIC",
+      "run_id": 51533075401,
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51533075401",
+      "scope": "prior classic.isort PERF failure; not the requested new paired diagnostic"
+    }
+  ],
+  "reason": "Request SHA is three commits behind the authorized branch HEAD, and classic.isort is not an admitted FC011 DEV_TEST selector. No dispatch or PASS is claimed."
+}
