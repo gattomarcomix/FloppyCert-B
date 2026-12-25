@@ -1,0 +1,8 @@
+{
+  "dev_test_selectors": [
+    "",
+    "smoke",
+    "build",
+    "winapi_smoke"
+  ]
+}
