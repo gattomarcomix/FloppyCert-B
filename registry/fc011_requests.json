@@ -240,7 +240,7 @@
       "sha": "7c4d272fa5cbb8f14b57e84fcccbaa8440c1e4b9",
       "service": "DEV_TEST",
       "test": "winapi_smoke",
-      "state": "PENDING",
+      "state": "FAIL",
       "created_at": "2026-12-25T04:02:00Z",
       "execution": {
         "executor": "HOST_NATIVE",
@@ -272,8 +272,22 @@
         "winapi-result.json"
       ],
       "notes": "Retest the exact original LINE6 source SHA only after FC011-B CMake workflow correction. Prior receipt remains immutable FAIL/INFRA_LINK; it does not claim runtime was executed.",
-      "classification": "DISPATCH_ACCEPTED",
-      "dispatched_at": "2026-12-25T03:54:57Z"
+      "classification": "RECEIPT_VERIFIED",
+      "dispatched_at": "2026-12-25T03:54:57Z",
+      "worker_workflow_sha": "af41ef646a3ce01e05682e414e093b54756bdf55",
+      "run_id": 51720427076,
+      "evidence": [
+        {
+          "gate": "DEV_TEST",
+          "run_id": 51720427076,
+          "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51720427076",
+          "attempt": 1,
+          "status": "completed",
+          "conclusion": "failure",
+          "revision": "763e23755c35fd09b4cecc4d888c49262a26edb0",
+          "worker_workflow_sha": "af41ef646a3ce01e05682e414e093b54756bdf55"
+        }
+      ]
     }
   ],
   "updated_at": "2026-12-25T04:02:00Z"
