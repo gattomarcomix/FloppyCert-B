@@ -185,6 +185,27 @@
         "status": "BUILD_FAIL",
         "runtime_executed": false
       }
+    },
+    {
+      "id": "LINE6-WINAPI-SMOKE-7c4d272f",
+      "request_id": "LINE6-WINAPI-SMOKE-7c4d272f",
+      "requester": "LINE-6",
+      "repository": "gattomarcomix/FloppyC",
+      "branch": "line/6-winapi",
+      "sha": "7c4d272fa5cbb8f14b57e84fcccbaa8440c1e4b9",
+      "service": "DEV_TEST",
+      "test": "winapi_smoke",
+      "state": "PENDING",
+      "created_at": "2026-12-25T02:50:00Z",
+      "hold_reason": null,
+      "execution": {
+        "executor": "HOST_NATIVE",
+        "timeout_seconds": 60,
+        "tests": [
+          "winapi_smoke"
+        ]
+      },
+      "notes": "Exact retry after LINE0 compile fail 51710139120; fixture nested_dir now locally created with mkdtemp and removed with rmdir. Must compile and execute native WinAPI smoke with WINAPI_TEST_FAULT_INJECTION=1 and ENABLE_WTHREADS=1; do not treat generic smoke as equivalent."
     }
   ],
   "updated_at": "2026-12-25T04:15:00Z"
