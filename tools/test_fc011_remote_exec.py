@@ -28,6 +28,11 @@ class FC011Test(unittest.TestCase):
         self.assertIn('"gate_dispatches"', dispatch)
         self.assertNotIn("FC008_OWNER_TOKEN", SRC)
 
+    def test_cert_dispatch_requires_explicit_owner_poll(self):
+        self.assertIn('FC008_OWNER_APPROVED', SRC)
+        self.assertIn('owner_poll_required', SRC)
+        self.assertNotIn('FC008_OWNER_TOKEN', SRC)
+
     def test_no_silent_dispatch_without_sha(self):
         process = SRC.split("def process", 1)[1]
         self.assertLess(process.find("missing_or_invalid_sha"), process.find("dispatch(r)"))
