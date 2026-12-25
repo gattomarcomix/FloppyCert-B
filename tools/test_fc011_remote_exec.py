@@ -9,7 +9,7 @@ SRC = pathlib.Path(__file__).with_name("fc011_remote_exec.py").read_text(encodin
 
 class FC011Test(unittest.TestCase):
     def test_authorized_dev_test_allowed(self):
-        self.assertIn('"F0_REACHABLE_RECIPE_CENSUS"', SRC)
+        self.assertIn("DEV_TEST_SELECTORS", SRC)
         self.assertIn("unsupported_test", SRC)
 
     def test_missing_sha_is_a_hold(self):
@@ -21,6 +21,12 @@ class FC011Test(unittest.TestCase):
         self.assertIn('"R3"', SRC)
         self.assertIn('"SAN"', SRC)
         self.assertIn('"PERF"', SRC)
+
+    def test_cert_dispatch_uses_owner_approved_workflow_token(self):
+        dispatch = SRC.split("def dispatch", 1)[1].split("def process", 1)[0]
+        self.assertIn('"/actions/workflows/" + GATES[gate] + "/dispatches"', dispatch)
+        self.assertIn('"gate_dispatches"', dispatch)
+        self.assertNotIn("FC008_OWNER_TOKEN", SRC)
 
     def test_no_silent_dispatch_without_sha(self):
         process = SRC.split("def process", 1)[1]
