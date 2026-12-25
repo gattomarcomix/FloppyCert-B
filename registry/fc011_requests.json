@@ -326,6 +326,23 @@
           "worker_workflow_sha": "af41ef646a3ce01e05682e414e093b54756bdf55"
         }
       ]
+    },
+    {
+      "id": "LINE5-POSIX105-9f555bd8",
+      "request_id": "LINE5-POSIX105-9f555bd8",
+      "requester": "LINE-5",
+      "repository": "gattomarcomix/FloppyC",
+      "branch": "line/5-posix",
+      "sha": "9f555bd835d227b37563c02623272d5b3a1bd085",
+      "service": "CERT",
+      "test": "POSIX-105 dup3 atomic metadata publication",
+      "gates": [
+        "R3",
+        "SAN",
+        "PERF"
+      ],
+      "state": "PENDING",
+      "created_at": "2026-12-25T04:40:00Z"
     }
   ],
   "updated_at": "2026-12-25T04:02:00Z"
