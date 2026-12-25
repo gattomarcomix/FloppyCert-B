@@ -62,16 +62,16 @@ jobs:
           token: ${{ secrets.FLOPPYC_REPO_TOKEN }}
           path: candidate
           persist-credentials: false
-      - name: Verify SHA and build
+      - name: Verify exact source SHA and build interpreter when selected
         working-directory: candidate
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SHA"
-          gcc_opt="-O2"
-          if [[ "$TEST" == "winapi_smoke" ]]; then gcc_opt="-O2 -DWINAPI_TEST_FAULT_INJECTION=1"; fi
-          make clean WITH_SQLITE=0 WITH_INIH=1 GCC_OPT="$gcc_opt" > "$RUNNER_TEMP/winapi-smoke-build.log" 2>&1
-          make -j2 all WITH_SQLITE=0 WITH_INIH=1 GCC_OPT="$gcc_opt" >> "$RUNNER_TEMP/winapi-smoke-build.log" 2>&1
-          test -x babyc
+          if [[ "$TEST" != "winapi_smoke" ]]; then
+            make clean WITH_SQLITE=0 WITH_INIH=1 GCC_OPT="-O2" > "$RUNNER_TEMP/interpreter-build.log" 2>&1
+            make -j2 all WITH_SQLITE=0 WITH_INIH=1 GCC_OPT="-O2" >> "$RUNNER_TEMP/interpreter-build.log" 2>&1
+            test -x babyc
+          fi
       - name: Execute smoke
         if: inputs.test == '' || inputs.test == 'smoke'
         working-directory: candidate
@@ -80,28 +80,87 @@ jobs:
           printf '%s\n' '#include <stdio.h>' 'int main(void) { printf("FC011_OK\n"); return 0; }' > fc011_smoke.c
           timeout 60 ./babyc fc011_smoke.c > "$RUNNER_TEMP/smoke" 2>&1
           grep -Fxq FC011_OK "$RUNNER_TEMP/smoke"
-      - name: Execute native WinAPI smoke suite
+      - id: winapi_configure
+        name: Configure canonical WinAPI CMake test project
         if: inputs.test == 'winapi_smoke'
         working-directory: candidate
-        shell: bash
+        continue-on-error: true
         run: |
           set -euo pipefail
-          mapfile -t objects < <(find . -type f -name '*.o' ! -name './picoc.o' -print | sort)
-          test "${#objects[@]}" -gt 0
-          gcc -std=gnu17 -Wall -O2 -DWINAPI_TEST_FAULT_INJECTION=1 \
-            -DENABLE_WTHREADS=1 -DENABLE_WSHMEM=1 -DUNIX_HOST -DWITH_CSTDLIB_EXT \
-            -Iwinapi/include -I. -Ithird_party/sqlite -ffunction-sections -fdata-sections \
-            winapi/tests/smoke.c "${objects[@]}" -Wl,--gc-sections -lm -pthread -lrt -ldl \
-            -o winapi_smoke > "$RUNNER_TEMP/winapi-smoke-link.log" 2>&1
-          timeout 60s ./winapi_smoke > "$RUNNER_TEMP/winapi-smoke.log" 2>&1
-          grep -Fxq OK "$RUNNER_TEMP/winapi-smoke.log"
-      - name: Publish native WinAPI smoke evidence
+          cmake -S winapi -B "$RUNNER_TEMP/winapi-build" \
+            -DCMAKE_BUILD_TYPE=Release -DWINAPI_THREADS=ON \
+            -DWINAPI_SHMEM=ON -DBUILD_TESTING=ON \
+            > "$RUNNER_TEMP/winapi-configure.log" 2>&1
+      - id: winapi_build
+        name: Build canonical WinAPI static library
+        if: steps.winapi_configure.outcome == 'success'
+        working-directory: candidate
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          cmake --build "$RUNNER_TEMP/winapi-build" --target winapi --parallel 2 --verbose \
+            > "$RUNNER_TEMP/winapi-build.log" 2>&1
+      - id: winapi_link
+        name: Compile and link canonical WinAPI native test targets
+        if: steps.winapi_build.outcome == 'success'
+        working-directory: candidate
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          cmake --build "$RUNNER_TEMP/winapi-build" --parallel 2 --verbose \
+            > "$RUNNER_TEMP/winapi-link.log" 2>&1
+      - id: winapi_runtime
+        name: Run canonical CTest suite including threaded fault-injection smoke
+        if: steps.winapi_link.outcome == 'success'
+        working-directory: candidate
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          ctest --test-dir "$RUNNER_TEMP/winapi-build" --output-on-failure --timeout 60 \
+            > "$RUNNER_TEMP/winapi-runtime.log" 2>&1
+      - name: Persist separate WinAPI stage outcomes
+        if: always() && inputs.test == 'winapi_smoke'
+        env:
+          CONFIGURE: ${{ steps.winapi_configure.outcome }}
+          BUILD: ${{ steps.winapi_build.outcome }}
+          LINK: ${{ steps.winapi_link.outcome }}
+          RUNTIME: ${{ steps.winapi_runtime.outcome }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          stages = {k.lower(): os.environ.get(k, "skipped")
+                    for k in ("CONFIGURE", "BUILD", "LINK", "RUNTIME")}
+          result = {
+              "schema": "fc011-winapi-cmake-evidence/v1",
+              "source_sha": os.environ["SHA"],
+              "request_id": os.environ["RID"],
+              "test": os.environ["TEST"],
+              "cmake_options": ["WINAPI_THREADS=ON", "WINAPI_SHMEM=ON", "BUILD_TESTING=ON"],
+              "canonical_targets": ["winapi", "winapi_smoke"],
+              "fault_injection": True,
+              "stages": stages,
+              "build_status": stages["build"],
+              "link_status": stages["link"],
+              "runtime_status": stages["runtime"],
+              "overall_status": "PASS" if all(stages[k] == "success" for k in ("configure", "build", "link", "runtime")) else "FAIL"
+          }
+          Path(os.environ["RUNNER_TEMP"], "winapi-result.json").write_text(json.dumps(result, indent=2) + "\n")
+          PY
+      - name: Publish native WinAPI CMake evidence
         if: always() && inputs.test == 'winapi_smoke'
         uses: actions/upload-artifact@v4
         with:
-          name: 'winapi-smoke-${{ inputs.source_sha }}'
+          name: 'winapi-cmake-smoke-${{ inputs.source_sha }}'
           path: |
-            ${{ runner.temp }}/winapi-smoke-build.log
-            ${{ runner.temp }}/winapi-smoke-link.log
-            ${{ runner.temp }}/winapi-smoke.log
+            ${{ runner.temp }}/interpreter-build.log
+            ${{ runner.temp }}/winapi-configure.log
+            ${{ runner.temp }}/winapi-build.log
+            ${{ runner.temp }}/winapi-link.log
+            ${{ runner.temp }}/winapi-runtime.log
+            ${{ runner.temp }}/winapi-result.json
           if-no-files-found: warn
+      - name: Enforce WinAPI stage results
+        if: always() && inputs.test == 'winapi_smoke'
+        run: |
+          python3 -c 'import json,os,sys; p=os.path.join(os.environ["RUNNER_TEMP"],"winapi-result.json"); d=json.load(open(p)); print(json.dumps(d,indent=2)); sys.exit(0 if d["overall_status"]=="PASS" else 1)'
