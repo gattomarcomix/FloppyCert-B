@@ -395,7 +395,6 @@
       "test": "winapi_smoke",
       "state": "PENDING",
       "created_at": "2026-12-25T05:10:00Z",
-      "hold_reason": null,
       "execution": {
         "executor": "HOST_NATIVE",
         "timeout_seconds": 60,
@@ -405,7 +404,9 @@
         "build_system": "CMake",
         "test_runner": "CTest"
       },
-      "notes": "Exact SHA CMake/CTest regression: dangling symlink FILETIME atime preserved; directory symlink reports REPARSE_POINT, not DIRECTORY, size link text; valid file symlink still reports target size. Threading and fault injection enabled. No assertion changes."
+      "notes": "Exact SHA CMake/CTest regression: dangling symlink FILETIME atime preserved; directory symlink reports REPARSE_POINT, not DIRECTORY, size link text; valid file symlink still reports target size. Threading and fault injection enabled. No assertion changes.",
+      "classification": "DISPATCHED_UNCONFIRMED",
+      "dispatched_at": "2026-12-25T04:52:09Z"
     }
   ],
   "updated_at": "2026-12-25T04:02:00Z"
