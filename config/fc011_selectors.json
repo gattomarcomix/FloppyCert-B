@@ -5,6 +5,5 @@
     "build",
     "winapi_smoke"
   ],
-  "cert_dispatch_mode": "direct_gates",
   "dev_source_policy": "branch_head"
 }
