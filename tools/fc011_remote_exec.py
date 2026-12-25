@@ -47,9 +47,12 @@ def load_selectors():
     values = data["dev_test_selectors"]
     if not isinstance(values, list) or any(not isinstance(v, str) for v in values) or len(values) != len(set(values)):
         raise RuntimeError("FC011 invalid selector configuration")
-    return set(values)
+    mode = data["cert_dispatch_mode"]
+    if mode not in ("owner_poll", "direct_gates"):
+        raise RuntimeError("FC011 invalid dispatch mode")
+    return set(values), mode
 
-DEV_TEST_SELECTORS = load_selectors()
+DEV_TEST_SELECTORS, CERT_DISPATCH_MODE = load_selectors()
 
 
 def checked(response):
@@ -166,6 +169,11 @@ def reconcile(r):
 
 def dispatch(r):
     if r["service"] == "CERT":
+        if CERT_DISPATCH_MODE == "owner_poll":
+            return api("POST", root + "/issues/1/comments", os.environ["FC008_OWNER_TOKEN"],
+                       {"body": "/fc008 poll"})
+        if os.getenv("FC008_OWNER_APPROVED") != "true":
+            raise RuntimeError("FC011 owner approval required")
         accepted = {}
         for gate in r["gates"]:
             inputs = {"source_sha": r["sha"]}
