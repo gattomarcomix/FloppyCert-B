@@ -79,7 +79,23 @@
       "classification": "SUPERSEDED_STALE_SOURCE_SHA",
       "cancelled_at": "2026-12-25T02:40:00Z",
       "hold_reason": "source_head_moved_3_commits; new exact-HEAD request required for d02601d030de9502276e11944444e27bfe05cbda"
+    },
+    {
+      "id": "CI-B019-ISORT-DIAG",
+      "request_id": "CI-B019-ISORT-DIAG",
+      "requester": "PLAN-002.B",
+      "service": "DEV_TEST",
+      "state": "CANCELLED",
+      "repository": "gattomarcomix/FloppyC",
+      "branch": "ci/group-b-platform-native",
+      "sha": "dba25c7be50c11b41e64f18854df56d719e674b6",
+      "test": "classic.isort",
+      "authorized_manifest": "outbox/PLAN-002-B/20261224-TURN104-FC011-ISORT-REQUEST.json",
+      "classification": "SUPERSEDED_STALE_SOURCE_SHA_UNSUPPORTED_TEST",
+      "cancelled_at": "2026-12-25T02:51:00Z",
+      "hold_reason": "source_head_moved_to_d02601d030de9502276e11944444e27bfe05cbda; FC011 DEV_TEST worker does not accept classic.isort selector",
+      "note": "Closed without dispatch or certification. Prior PERF failure run 51533075401 remains historical; targeted A/A + paired A/B diagnostic is not rerun and must be resubmitted against exact current HEAD with an admitted runner."
     }
   ],
-  "updated_at": "2026-12-25T02:40:00Z"
+  "updated_at": "2026-12-25T02:51:00Z"
 }
