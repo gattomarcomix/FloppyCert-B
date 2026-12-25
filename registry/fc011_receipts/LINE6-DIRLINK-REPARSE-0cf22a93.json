@@ -1,0 +1,22 @@
+{
+  "service": "DEV_TEST",
+  "sha": "0cf22a93dd80afca0c1a0c614fbf3f451f158c94",
+  "requester": "LINE-6",
+  "run_id": 51727524877,
+  "evidence": [
+    {
+      "gate": "DEV_TEST",
+      "run_id": 51727524877,
+      "url": "https://github.com/gattomarcomix/FloppyCert-B/actions/runs/51727524877",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "revision": "4c8b3ebf7acef8e9f3b783db28940fbeb281fea2",
+      "worker_workflow_sha": "af41ef646a3ce01e05682e414e093b54756bdf55"
+    }
+  ],
+  "request_id": "LINE6-DIRLINK-REPARSE-0cf22a93",
+  "state": "FAIL",
+  "test": "winapi_smoke",
+  "branch": "line/6-winapi"
+}
