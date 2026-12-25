@@ -67,7 +67,8 @@
           "conclusion": null,
           "revision": "ba42e0dd7335e61d969bf15f9273f62d12b3f81c"
         }
-      ]
+      ],
+      "hold_reason": "owner_poll_required"
     },
     {
       "id": "LINE6-ASYNC-PTHREAD-CREATE-7ad163e8",
