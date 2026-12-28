@@ -18844,6 +18844,46 @@
       "conclusion": null,
       "created_at": "2026-12-28T20:28:59Z",
       "body": "BUILD_FAIL\nowner: gattomarcomix/FloppyCert-B\nsha: b430fad419ca56ea4334e0fa72791520924793c9\napplicability: RECEIVED\naffected_lines: line/3-runtime\nreason: code-following applicability check\npromotion: BLOCKED\nFCP \u2014 blocks follow the code, not the hierarchy."
+    },
+    "8163605132": {
+      "type": "PERF_FAIL",
+      "gate": null,
+      "branch": null,
+      "sha": "9f555bd835d227b37563c02623272d5b3a1bd085",
+      "run_id": null,
+      "conclusion": null,
+      "created_at": "2026-12-28T20:38:51Z",
+      "body": "PERF_FAIL\nowner: gattomarcomix/FloppyCert-B\nsha: 9f555bd835d227b37563c02623272d5b3a1bd085\napplicability: RECEIVED\naffected_lines: line/5-posix\nreason: code-following applicability check\npromotion: BLOCKED\nFCP \u2014 blocks follow the code, not the hierarchy."
+    },
+    "8163635142": {
+      "type": "SAN_FAIL",
+      "gate": null,
+      "branch": null,
+      "sha": "6a83f74147b8618eb8a8c2a16742f55b9a9df40d",
+      "run_id": null,
+      "conclusion": null,
+      "created_at": "2026-12-28T20:40:03Z",
+      "body": "SAN_FAIL\nowner: gattomarcomix/FloppyCert-B\nsha: 6a83f74147b8618eb8a8c2a16742f55b9a9df40d\napplicability: RECEIVED\naffected_lines: line/5-posix\nreason: code-following applicability check\npromotion: BLOCKED\nFCP \u2014 blocks follow the code, not the hierarchy."
+    },
+    "8163654179": {
+      "type": "SAN_FAIL",
+      "gate": null,
+      "branch": null,
+      "sha": "9f555bd835d227b37563c02623272d5b3a1bd085",
+      "run_id": null,
+      "conclusion": null,
+      "created_at": "2026-12-28T20:40:47Z",
+      "body": "SAN_FAIL\nowner: gattomarcomix/FloppyCert-B\nsha: 9f555bd835d227b37563c02623272d5b3a1bd085\napplicability: RECEIVED\naffected_lines: line/5-posix\nreason: code-following applicability check\npromotion: BLOCKED\nFCP \u2014 blocks follow the code, not the hierarchy."
+    },
+    "8163658483": {
+      "type": "BUILD_FAIL",
+      "gate": null,
+      "branch": null,
+      "sha": "efb7e4602a12389eb6bef87d5d2172b7f2fc22ff",
+      "run_id": null,
+      "conclusion": null,
+      "created_at": "2026-12-28T20:40:57Z",
+      "body": "BUILD_FAIL\nowner: gattomarcomix/FloppyCert-B\nsha: efb7e4602a12389eb6bef87d5d2172b7f2fc22ff\napplicability: RECEIVED\naffected_lines: line/5-posix\nreason: code-following applicability check\npromotion: BLOCKED\nFCP \u2014 blocks follow the code, not the hierarchy."
     }
   },
   "consumed_ids": [
@@ -20923,7 +20963,11 @@
     "8163305632",
     "8163309033",
     "8163312225",
-    "8163348505"
+    "8163348505",
+    "8163605132",
+    "8163635142",
+    "8163654179",
+    "8163658483"
   ],
-  "updated_at": "2026-12-28T20:29:09Z"
+  "updated_at": "2026-12-28T20:41:47Z"
 }
